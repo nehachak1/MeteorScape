@@ -68,6 +68,11 @@ export class ProceduralTextureGenerator {
             buffer.resize(width, height)
         }
 
+        console.log(
+            "quad positions:",
+            this.mesh_quad_2d.vertex_positions.slice(0, 8)
+          );
+
         // Render the texture in the buffer
         this.noise.render(
             this.mesh_quad_2d,

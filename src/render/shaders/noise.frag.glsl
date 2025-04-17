@@ -324,4 +324,13 @@ vec3 tex_marble(vec2 point) {
 	return color;
 }
 
+// 
+vec3 tex_single_peak(vec2 uv) {
+    vec2 d = uv - vec2(0.5);
+    float r2 = dot(d, d);
+    float h  = exp(-r2 * 10.0) * 2.0;
+    return vec3(clamp(h, 0.0, 1.0));
+}
+
+
 

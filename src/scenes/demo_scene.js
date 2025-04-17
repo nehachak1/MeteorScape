@@ -48,9 +48,13 @@ export class DemoScene extends Scene {
     // Add a procedurally generated mesh
     const height_map = this.procedural_texture_generator.compute_texture(
       "perlin_heightmap", 
-      noise_functions.FBM_for_terrain, 
+      "tex_single_peak", 
       {width: 96, height: 96, mouse_offset: [-12.24, 8.15]}
     );
+
+    console.log("Center height:", height_map.get(48, 48));
+    console.log("Corner height:", height_map.get(0, 0));
+
     this.WATER_LEVEL = -0.03125;
     this.TERRAIN_SCALE = [10,10,10];
     const terrain_mesh = terrain_build_mesh(height_map, this.WATER_LEVEL);
@@ -171,7 +175,7 @@ export class DemoScene extends Scene {
     // Compute a new height map
     const height_map = this.procedural_texture_generator.compute_texture(
       "perlin_heightmap", 
-      noise_functions.FBM_for_terrain, 
+      noise_functions.mountain_peak, 
       {width: 96, height: 96, mouse_offset: offset}
     );
 

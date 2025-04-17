@@ -47,13 +47,14 @@ export function terrain_build_mesh(height_map, WATER_LEVEL) {
 			const vx = 1.0/grid_width * gx -0.5;
 			const vy = 1.0/grid_height * gy -0.5;
 			let vz = 0.;
-			if (elevation <= WATER_LEVEL) {
+			/*if (elevation <= WATER_LEVEL) {
 				vz = WATER_LEVEL;
 				normals[idx] = [0,0,1];
 			}
 			else{
 				vz = elevation;
-			}
+			}*/
+			vz = elevation;
 
 			vertices[idx] = [vx, vy, vz];
 		}
