@@ -52,8 +52,8 @@ export class DemoScene extends Scene {
       {width: 96, height: 96, mouse_offset: [-12.24, 8.15]}
     );
 
-    console.log("Center height:", height_map.get(48, 48));
-    console.log("Corner height:", height_map.get(0, 0));
+    //console.log("Center height:", height_map.get(48, 48));
+    //console.log("Corner height:", height_map.get(0, 0));
 
     this.WATER_LEVEL = -0.03125;
     this.TERRAIN_SCALE = [10,10,10];
