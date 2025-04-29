@@ -48,7 +48,7 @@ export class DemoScene extends Scene {
     // Add a procedurally generated mesh
     const height_map = this.procedural_texture_generator.compute_texture(
       "perlin_heightmap", 
-      "tex_single_peak", 
+      noise_functions.rough_peak, 
       {width: 96, height: 96, mouse_offset: [-12.24, 8.15]}
     );
 

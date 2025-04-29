@@ -326,10 +326,37 @@ vec3 tex_marble(vec2 point) {
 
 // 
 vec3 tex_single_peak(vec2 uv) {
-    vec2 d = uv - vec2(0.5);
+   /* vec2 d = uv - vec2(0.5);
     float r2 = dot(d, d);
-    float h  = exp(-r2 * 10.0) * 2.0;
+	float h  = exp(-r2 * 6.0); // stays in 0..1 smoothly
+	float height = h * h * 1.; // nonlinear sharpness + optional scale
+	return vec3(height); */
+    vec2 d = uv - vec2(0.5);
+    float r = length(d);
+
+    // Use exponential-style decay — smooth but tight
+    float h = exp(-pow(r * 3.5, 2.5)); // increase sharpness here
+
+	float summit = exp(-dot(d, d) * 40.0); // tight center spike
+	h = max(h, summit);
+
     return vec3(clamp(h, 0.0, 1.0));
+}
+
+vec3 tex_peak_with_noise(vec2 uv) {
+	vec3 peak = tex_single_peak(uv); // core cone shape
+
+    float fbm_val = (perlin_fbm(uv) * 0.25) + 0.5;
+    //float ridge_val = (perlin_ridge(uv * 6.0) * 0.4) + 0.6;
+    float turbulence_val = turbulence(uv * 8.0);
+
+	float fade = 1.0 - pow(peak.x, 2.0); // fade near top (1.0 → 0.0)
+
+    float blend = mix(peak.x, fbm_val, 0.4); // 40% ridged FBM
+
+    float height = peak.x * blend * (0.6 + 0.4 * turbulence_val);
+
+    return vec3(clamp(height, 0.0, 1.0));
 }
 
 

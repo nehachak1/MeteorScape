@@ -12,7 +12,8 @@ export const noise_functions = {
     Map: "tex_map",
     Wood: "tex_wood",
     FBM_for_terrain: "tex_fbm_for_terrain",
-    mountain_peak: "tex_single_peak"
+    mountain_peak: "tex_single_peak",
+    rough_peak: "tex_peak_with_noise"
 };
 
 
