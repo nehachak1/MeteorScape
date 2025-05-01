@@ -7,6 +7,8 @@ import { MapMixerShaderRenderer } from "./shader_renderers/map_mixer_sr.js"
 import { TerrainShaderRenderer } from "./shader_renderers/terrain_sr.js"
 import { PreprocessingShaderRenderer } from "./shader_renderers/pre_processing_sr.js"
 import { ResourceManager } from "../scene_resources/resource_manager.js"
+import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
+
 
 export class SceneRenderer {
 
@@ -152,6 +154,32 @@ export class SceneRenderer {
 
         // Visualize cubemap
         // this.mirror.env_capture.visualize();
+        if (scene.meteor_renderer) {
+            /*const view_proj = mat4.create();
+            mat4.multiply(view_proj, scene.camera.mat.projection, scene.camera.mat.view); // viewProj = proj * view
+            scene.meteor_renderer.render(view_proj);*/
+            const view_proj = mat4.create();
+            mat4.multiply(view_proj, scene.camera.mat.projection, scene.camera.mat.view);
+          
+            const cam_right = [
+              scene.camera.mat.view[0],
+              scene.camera.mat.view[4],
+              scene.camera.mat.view[8]
+            ]; // X-axis of view matrix
+          
+            const cam_up = [
+              scene.camera.mat.view[1],
+              scene.camera.mat.view[5],
+              scene.camera.mat.view[9]
+            ]; // Y-axis of view matrix
+          
+            scene.meteor_renderer.render({
+              view_proj,
+              cam_right,
+              cam_up,
+              stretch_scale: 0.2
+            });
+          }
 
     }
 }

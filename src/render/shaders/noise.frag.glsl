@@ -326,12 +326,13 @@ vec3 tex_marble(vec2 point) {
 
 // 
 vec3 tex_single_peak(vec2 uv) {
-   /* vec2 d = uv - vec2(0.5);
+    vec2 d = uv - vec2(0.5);
     float r2 = dot(d, d);
 	float h  = exp(-r2 * 6.0); // stays in 0..1 smoothly
 	float height = h * h * 1.; // nonlinear sharpness + optional scale
-	return vec3(height); */
-    vec2 d = uv - vec2(0.5);
+	return vec3(height); 
+	
+    /*vec2 d = uv - vec2(0.5);
     float r = length(d);
 
     // Use exponential-style decay — smooth but tight
@@ -340,7 +341,7 @@ vec3 tex_single_peak(vec2 uv) {
 	float summit = exp(-dot(d, d) * 40.0); // tight center spike
 	h = max(h, summit);
 
-    return vec3(clamp(h, 0.0, 1.0));
+    return vec3(clamp(h, 0.0, 1.0));*/
 }
 
 vec3 tex_peak_with_noise(vec2 uv) {

@@ -9,6 +9,7 @@ import { vec3 } from "../../lib/gl-matrix_3.3.0/esm/index.js"
 import { create_button, create_slider, create_hotkey_action } from "../cg_libraries/cg_web.js"
 import { ResourceManager } from "../scene_resources/resource_manager.js"
 import { ProceduralTextureGenerator } from "../render/procedural_texture_generator.js"
+import { MeteorRenderer } from '../render/shader_renderers/meteor_sr.js';
 
 
 export class DemoScene extends Scene {
@@ -24,6 +25,8 @@ export class DemoScene extends Scene {
 
     this.resource_manager = resource_manager;    
     this.procedural_texture_generator = procedural_texture_generator;
+    this.meteor_renderer = null;
+
 
     // Additional helper lists to better organize dynamic object generation
     this.static_objects = [];
@@ -60,6 +63,9 @@ export class DemoScene extends Scene {
     const terrain_mesh = terrain_build_mesh(height_map, this.WATER_LEVEL);
     this.resource_manager.add_procedural_mesh("mesh_terrain", terrain_mesh);
     this.resource_manager.add_procedural_mesh("mesh_sphere_env_map", cg_mesh_make_uv_sphere(16));
+
+    this.meteor_renderer = new MeteorRenderer(this.resource_manager.regl, this.resource_manager);
+
 
     // Add some meshes dynamically - see more functions below
     place_random_trees(this.dynamic_objects, this.actors, terrain_mesh, this.TERRAIN_SCALE, this.WATER_LEVEL);
@@ -117,6 +123,12 @@ export class DemoScene extends Scene {
         }
       }
     }
+
+      this.actors["meteor_fx"] = {
+    evolve: (dt) => {
+      this.meteor_renderer.update(dt);
+    }
+  };
   }
 
   /**

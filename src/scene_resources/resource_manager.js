@@ -152,6 +152,8 @@ export class ResourceManager{
             'noise.vert.glsl', 'noise.frag.glsl',
             `buffer_to_screen.vert.glsl`, `buffer_to_screen.frag.glsl`,
             'terrain.vert.glsl', 'terrain.frag.glsl',
+            'meteor.vert.glsl', 'meteor.frag.glsl',
+            'meteor_quad.vert.glsl', 'meteor_quad.frag.glsl',
           ];
     }
 
