@@ -157,7 +157,10 @@ export class MeteorRenderer {
     while (this.meteors.length < this.maxMeteors) this.spawnMeteor();
     this.meteors.forEach(m => {
       m.age += dt;
-      for (let i = 0; i < 3; i++) m.pos[i] += m.vel[i] * dt;
+      for (let i = 0; i < 3; i++) {
+        m.pos[i] += m.vel[i] * dt;
+        m.vel[2] += -0.5 * dt; // gravity pulls downward (tweak as needed)
+    }
     });
   }
 

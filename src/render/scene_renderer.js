@@ -177,7 +177,7 @@ export class SceneRenderer {
               view_proj,
               cam_right,
               cam_up,
-              stretch_scale: 0.2
+              stretch_scale: 10.0
             });
           }
 
