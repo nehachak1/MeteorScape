@@ -6,6 +6,7 @@ varying vec3 v2f_normal;
 varying vec3 v2f_frag_pos;
 varying vec3 v2f_light_position;
 varying float v2f_height;
+varying vec2 v2f_tex_coords;
 
 // Global variables specified in "uniforms" entry of the pipeline
 uniform mat4 mat_model_view_projection;
@@ -18,6 +19,7 @@ void main()
 {
     // the height of the terrain is its z coordinates
     v2f_height = vertex_positions.z;
+	v2f_tex_coords = vertex_positions.xy;
     vec4 vertex_positions_v4 = vec4(vertex_positions, 1);
 	
 	// viewing vector (from camera to vertex in view coordinates), camera is at vec3(0, 0, 0) in cam coords

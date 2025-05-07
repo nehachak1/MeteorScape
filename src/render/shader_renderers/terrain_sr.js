@@ -60,6 +60,7 @@ export class TerrainShaderRenderer extends ShaderRenderer {
                     light_color: light.color,
 
                     ambient_factor : ambient_factor,
+                    normal_map: this.resource_manager.get_texture('terrain_normal.jpg'),
 
                     material_texture: texture,
                     is_textured: is_textured,
@@ -69,7 +70,10 @@ export class TerrainShaderRenderer extends ShaderRenderer {
                     material_grass_color: obj.material.grass_color,
                     material_grass_shininess: obj.material.grass_shininess,
                     material_peak_color: obj.material.peak_color,
-                    material_peak_shininess: obj.material.peak_shininess
+                    material_peak_shininess: obj.material.peak_shininess,
+                    material_rock_color: obj.material.rock_color,
+                    material_rock_shininess: obj.material.rock_shininess,
+
                 });
 
             }
@@ -111,6 +115,7 @@ export class TerrainShaderRenderer extends ShaderRenderer {
             mat_model_view_projection: regl.prop('mat_model_view_projection'),
             mat_model_view: regl.prop('mat_model_view'),
             mat_normals_model_view: regl.prop('mat_normals_model_view'),
+            normal_map: regl.prop('normal_map'),
     
             // Light data
             light_position: regl.prop('light_position'),
@@ -128,7 +133,10 @@ export class TerrainShaderRenderer extends ShaderRenderer {
             grass_color: regl.prop('material_grass_color'),
             grass_shininess: regl.prop('material_grass_shininess'),
             peak_color: regl.prop('material_peak_color'),
-            peak_shininess: regl.prop('material_peak_shininess')
+            peak_shininess: regl.prop('material_peak_shininess'),
+            rock_color: regl.prop('material_rock_color'),
+            rock_shininess: regl.prop('material_rock_shininess'),
+
         };
     }
 }

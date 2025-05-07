@@ -137,6 +137,7 @@ export class ResourceManager{
         return [
             'kloppenheim_07_puresky_blur.jpg',
             'pine.png',
+            'terrain_normal.jpg'
           ];
     }
 

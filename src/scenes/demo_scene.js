@@ -42,7 +42,11 @@ export class DemoScene extends Scene {
     });
     this.lights.push({
       position : [6,4,6],
-      color: [0.0, 0.0, 0.3]
+      color: [0.63, 0.63, 0.63]
+    });
+    this.lights.push({
+      position : [-6,-4,-6],
+      color: [0.3, 0.3, 0.3]
     });
     
     // Add a procedurally generated mesh
