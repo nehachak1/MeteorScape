@@ -65,26 +65,26 @@ class TerrainMaterial extends Material {
         water_shininess = 30.,
         grass_color = [0.33, 0.43, 0.18],
         grass_shininess = 5.,
-        rock_color = [0.4, 0.4, 0.4],          
-        rock_shininess = 8.,                  
+        rock_color = [0.4, 0.4, 0.4],
+        rock_shininess = 8.,
         peak_color = [0.9, 0.9, 0.9],
         peak_shininess = 10.,
         normal_map_strength = 0.5,
         normal_map = 'terrain_normal.jpg',
-    }){
+    }) {
         super();
         this.water_color = water_color;
         this.water_shininess = water_shininess;
         this.grass_color = grass_color;
         this.grass_shininess = grass_shininess;
-        this.rock_color = rock_color;         
-        this.rock_shininess = rock_shininess;  
+        this.rock_color = rock_color;
+        this.rock_shininess = rock_shininess;
         this.peak_color = peak_color;
         this.peak_shininess = peak_shininess;
-
         this.normal_map_strength = normal_map_strength;
+        this.normal_map = normal_map;
+
         this.properties.push("terrain");
-        this.properties.push("no_blinn_phong");
     }
 }
 
@@ -117,10 +117,10 @@ export const pine = new DiffuseMaterial({
 });
 
 export const terrain = new TerrainMaterial({
-    water_color: [0.29, 0.51, 0.62],   // Deep blue water
-    grass_color: [0.33, 0.43, 0.18],      // Green grass
-    rock_color: [0.4, 0.4, 0.4],         // Neutral rock (NOT blue!)
-    peak_color: [0.8, 0.5, 0.4],       // Pure white for snow
+    water_color: [0.40, 0.50, 0.50],  
+    grass_color: [1, 1, 1],    
+    rock_color: [0.4, 0.4, 0.4],         
+    peak_color: [1.0, 1.0, 1.0],     
 
     normal_map: 'terrain_normal.jpg',
     normal_map_strength: 0.9
