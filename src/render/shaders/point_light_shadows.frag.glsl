@@ -27,5 +27,7 @@ void main() {
 		color = vec3(1.0/num_lights);
 	}
 
-	gl_FragColor = vec4(color, 1.); // output: RGBA in 0..1 range
+	float fade = clamp(1.0 - dist_frag_light / 20.0, 0.0, 1.0);
+
+	gl_FragColor = vec4(color * fade, 1.); // output: RGBA in 0..1 range
 }

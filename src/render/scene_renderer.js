@@ -92,6 +92,20 @@ export class SceneRenderer {
         const scene = scene_state.scene;
         const frame = scene_state.frame;
 
+        // Backup original lights
+        const original_lights = scene.lights;
+
+        // Get dynamic meteor lights, if available
+        const time = frame.time || performance.now() / 1000;
+        const meteor_lights = scene.meteor_renderer?.get_light_sources?.(time) || [];
+
+        // Limit number of dynamic lights (optional but recommended)
+        const MAX_DYNAMIC_LIGHTS = 4;
+        const limited_meteor_lights = meteor_lights.slice(0, MAX_DYNAMIC_LIGHTS/4);
+
+        // Inject meteors as lights
+        scene.lights = [...original_lights, ...limited_meteor_lights];
+
         /*---------------------------------------------------------------
             0. Camera Setup
         ---------------------------------------------------------------*/
@@ -177,8 +191,10 @@ export class SceneRenderer {
               view_proj,
               cam_right,
               cam_up,
-              stretch_scale: 10.0
+              stretch_scale: 8.0
             });
+
+            scene.lights = original_lights;
           }
 
     }

@@ -1,93 +1,3 @@
-/*export class MeteorRenderer {
-    constructor(regl, resource_manager) {
-      this.regl = regl;
-      this.meteors = [];
-  
-      this.maxCount = 100;
-  
-      this.positions = new Float32Array(this.maxCount * 3);
-      this.sizes = new Float32Array(this.maxCount);
-      this.alphas = new Float32Array(this.maxCount);
-  
-      this.vert_shader = resource_manager.get_shader("meteor.vert.glsl");
-      this.frag_shader = resource_manager.get_shader("meteor.frag.glsl");
-  
-      this.draw_meteors = this.regl({
-        vert: this.vert_shader,
-        frag: this.frag_shader,
-        attributes: {
-          a_position: () => this.positions,
-          a_size: () => this.sizes,
-          a_alpha: () => this.alphas
-        },
-        count: () => this.count,
-        primitive: 'points',
-        uniforms: {
-          u_view_proj: regl.prop('view_proj')
-        },
-        blend: {
-          enable: true,
-          func: {
-            src: 'src alpha',
-            dst: 'one'
-          }
-        },
-        depth: { enable: true }
-      });
-
-    }
-  
-    spawnMeteor() {
-      const pos = [
-        Math.random() * 20 - 10,
-        15 + Math.random() * 2,
-        Math.random() * 20 - 10
-      ];
-      const vel = [0, -8 - Math.random() * 2, 0];
-      const lifetime = 2 + Math.random();
-  
-      this.meteors.push({
-        position: pos,
-        velocity: vel,
-        lifetime,
-        age: 0
-      });
-    }
-  
-    update(dt) {
-      this.meteors = this.meteors.filter(m => m.age < m.lifetime);
-  
-      while (this.meteors.length < this.maxCount) {
-        this.spawnMeteor();
-      }
-  
-      for (const m of this.meteors) {
-        m.age += dt;
-        m.position[0] += m.velocity[0] * dt;
-        m.position[1] += m.velocity[1] * dt;
-        m.position[2] += m.velocity[2] * dt;
-      }
-    }
-  
-    render(view_proj_matrix) {
-      this.count = this.meteors.length;
-      for (let i = 0; i < this.count; i++) {
-        const m = this.meteors[i];
-        const base = i * 3;
-        this.positions[base] = m.position[0];
-        this.positions[base + 1] = m.position[1];
-        this.positions[base + 2] = m.position[2];
-        this.sizes[i] = 10; // pixels
-        this.alphas[i] = 1.0 - m.age / m.lifetime;
-      }
-  
-      this.draw_meteors({ view_proj: view_proj_matrix });
-    }
-  }*/
-
-
-
-
 export class MeteorRenderer {
   constructor(regl, resource_manager) {
     this.regl = regl;
@@ -139,16 +49,16 @@ export class MeteorRenderer {
       elements: this.buffers.elements,
       blend: {
         enable: true,
-        func: { src: "src alpha", dst: "one" }
+        func: { src: "src alpha", dst: "one minus src alpha" }
       },
       depth: { enable: true }
     });
   }
 
   spawnMeteor() {
-    const pos = [Math.random() * 20 - 10, 12 + Math.random() * 3, Math.random() * 20 - 10];
+    const pos = [Math.random() * 20 - 10, 12 + Math.random() * 3, Math.random() * 20 + 5];
     const vel = [0, -6 - Math.random() * 3, 0];
-    const lifetime = 2 + Math.random();
+    const lifetime = 0.7 + Math.random();
     this.meteors.push({ pos, vel, lifetime, age: 0 });
   }
 
@@ -158,11 +68,25 @@ export class MeteorRenderer {
     this.meteors.forEach(m => {
       m.age += dt;
       for (let i = 0; i < 3; i++) {
-        m.pos[i] += m.vel[i] * dt;
+        m.pos[i] += m.vel[i] * dt * 3.0;
         m.vel[2] += -0.5 * dt; // gravity pulls downward (tweak as needed)
     }
     });
   }
+
+get_light_sources(time = 0) {
+  return this.meteors.map((m, idx) => {
+    const flicker = 0.8 + 0.2 * Math.sin(time * 10 + idx); // animated pulse
+    const life_ratio = 1.0 - (m.age / m.lifetime);         // from 1 → 0
+    const base_intensity = 0.002;                          // adjust as needed
+    return {
+      position: [m.pos[0], m.pos[1], m.pos[2]],
+      color: [1.0, 0.6, 0.3],
+      intensity: base_intensity * flicker * life_ratio,
+      isMeteor: true
+    };
+  });
+}
 
   //render(view_proj) 
   render({ view_proj, cam_right, cam_up, stretch_scale }) {
@@ -172,10 +96,14 @@ export class MeteorRenderer {
       [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]
     ];
 
+    console.log("Active meteors:", this.meteors.length);
+
+
     const vCount = this.meteors.length;
     for (let i = 0; i < vCount; i++) {
       const m = this.meteors[i];
-      const alpha = 1.0 - m.age / m.lifetime;
+      const fade_scale = 1.0 / this.maxMeteors;
+      const alpha = fade_scale * (1.0 - m.age / m.lifetime);
       const base = i * 4;
 
       for (let j = 0; j < 4; j++) {

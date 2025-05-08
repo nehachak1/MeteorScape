@@ -8,3 +8,4 @@ void main() {
     float falloff = smoothstep(0.5, 0.0, dist);
     gl_FragColor = vec4(1.0, 0.4, 0.1, v_alpha * falloff);
 }
+

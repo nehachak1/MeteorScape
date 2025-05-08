@@ -42,7 +42,9 @@ void main()
     vec3 ambient = ambient_factor * material_color * material_ambient;
 
     float light_distance = length(light_position - v2f_frag_pos);
-    float attenuation = 1.0 / pow(light_distance, 0.25);
+    //float attenuation = 1.0 / pow(light_distance, 0.25);
+    float attenuation = 1.0 / (1.0 + 0.5 * light_distance + 0.3 * light_distance * light_distance);
+
 
     // Compute pixel color
     vec3 color = ambient + (attenuation * light_color * material_color * (diffuse + specular));
