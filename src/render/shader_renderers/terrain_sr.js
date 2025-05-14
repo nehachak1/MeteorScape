@@ -2,12 +2,11 @@ import {texture_data, light_to_cam_view} from "../../cg_libraries/cg_render_util
 import { ResourceManager } from "../../scene_resources/resource_manager.js";
 import {ShaderRenderer} from "./shader_renderer.js"
 
-
 export class TerrainShaderRenderer extends ShaderRenderer {
 
     /**
      * Dedicated blinn_phong shader for terrain rendering.
-     * The main difference is, that it assigned different color to
+     * The main difference is, that it assigns different color to
      * the object based on the altitude of the fragment
      * @param {*} regl 
      * @param {ResourceManager} resource_manager 
@@ -33,16 +32,15 @@ export class TerrainShaderRenderer extends ShaderRenderer {
         let ambient_factor = scene.ambient_factor;
 
         scene.lights.forEach(light => {
-            // Transform light position into camera space
             const light_position_cam = light_to_cam_view(light.position, scene.camera.mat.view);
 
             for (const obj of scene.objects) {
 
-                if(this.exclude_object(obj)) continue;
+                if (this.exclude_object(obj)) continue;
 
                 const mesh = this.resource_manager.get_mesh(obj.mesh_reference);
                 const {texture, is_textured} = texture_data(obj, this.resource_manager);
-                
+
                 const { 
                     mat_model_view, 
                     mat_model_view_projection, 
@@ -61,6 +59,9 @@ export class TerrainShaderRenderer extends ShaderRenderer {
 
                     ambient_factor : ambient_factor,
 
+                    normal_map: this.resource_manager.get_texture('terrain_normal.jpg'),
+                    normal_map_strength: obj.material.normal_map_strength ?? 1.0,
+
                     material_texture: texture,
                     is_textured: is_textured,
 
@@ -69,24 +70,23 @@ export class TerrainShaderRenderer extends ShaderRenderer {
                     material_grass_color: obj.material.grass_color,
                     material_grass_shininess: obj.material.grass_shininess,
                     material_peak_color: obj.material.peak_color,
-                    material_peak_shininess: obj.material.peak_shininess
+                    material_peak_shininess: obj.material.peak_shininess,
+                    material_rock_color: obj.material.rock_color,
+                    material_rock_shininess: obj.material.rock_shininess,
                 });
 
             }
 
             this.pipeline(inputs);
-            // Set to 0 the ambient factor so it is only taken into account once during the first light render
-            ambient_factor = 0;
+            ambient_factor = 0; 
         });
     }
 
     exclude_object(obj){
-        // Exclude all non terrain objects
         return !obj.material.properties.includes('terrain');
     }
 
     depth(){
-        // Use z-buffer
         return {
             enable: true,
             mask: true,
@@ -95,7 +95,6 @@ export class TerrainShaderRenderer extends ShaderRenderer {
     }
 
     blend(){
-        // Additive blend mode
         return {
             enable: true,
             func: {
@@ -106,20 +105,19 @@ export class TerrainShaderRenderer extends ShaderRenderer {
     }
 
     uniforms(regl){
-        return{
-            // View (camera) related matrix
+        return {
             mat_model_view_projection: regl.prop('mat_model_view_projection'),
             mat_model_view: regl.prop('mat_model_view'),
             mat_normals_model_view: regl.prop('mat_normals_model_view'),
-    
-            // Light data
+
             light_position: regl.prop('light_position'),
             light_color: regl.prop('light_color'),
 
-            // Ambient factor
             ambient_factor: regl.prop('ambient_factor'),
-    
-            // Material data
+
+            normal_map: regl.prop('normal_map'),
+            normal_map_strength: regl.prop('normal_map_strength'),
+
             material_texture: regl.prop('material_texture'),
             is_textured: regl.prop('is_textured'),
 
@@ -128,8 +126,9 @@ export class TerrainShaderRenderer extends ShaderRenderer {
             grass_color: regl.prop('material_grass_color'),
             grass_shininess: regl.prop('material_grass_shininess'),
             peak_color: regl.prop('material_peak_color'),
-            peak_shininess: regl.prop('material_peak_shininess')
+            peak_shininess: regl.prop('material_peak_shininess'),
+            rock_color: regl.prop('material_rock_color'),
+            rock_shininess: regl.prop('material_rock_shininess'),
         };
     }
 }
-

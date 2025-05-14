@@ -143,9 +143,7 @@
                 this.pre_processing.render(scene_state);
 
                 // Render the shadows
-                this.shadows.render(scene_state);
-                this.terrain_blender.render(scene_state, this.resource_manager.get_texture(sky_blend.texture),
-                this.resource_manager.get_texture(sky_blend.texture2), sky_blend.u_blend_factor);  
+                this.shadows.render(scene_state) 
 
             })
 

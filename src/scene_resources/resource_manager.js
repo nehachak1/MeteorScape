@@ -138,7 +138,8 @@ export class ResourceManager{
             'kloppenheim_07_puresky_blur.jpg',
             'pine.png',
             'nightsky.png',
-            'mixedsky.jpg'
+            'mixedsky.jpg',
+            'terrain_normal.jpg'
           ];
     }
 
