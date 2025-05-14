@@ -30,9 +30,12 @@ class Material {
 
 class BackgroundMaterial extends Material {
 
-    constructor({texture = default_texture}){
-        super()
+    constructor({ texture = default_texture, texture2 = null, u_blend_factor = null }) {
+        super();
         this.texture = texture;
+        this.texture2 = texture2;
+        this.u_blend_factor = u_blend_factor;
+
         this.properties.push("environment");
         this.properties.push("no_blinn_phong");
     }
@@ -91,6 +94,16 @@ class TerrainMaterial extends Material {
 export const sunset_sky = new BackgroundMaterial({
     texture: 'kloppenheim_07_puresky_blur.jpg'
 });
+
+export const smooth_sky = new BackgroundMaterial({
+    texture: 'mixedsky.jpg'
+})
+  
+
+export const night_sky = new BackgroundMaterial({
+    texture: 'nightsky.png'
+});
+
 
 export const gray = new DiffuseMaterial({
     color: [0.4, 0.4, 0.4],

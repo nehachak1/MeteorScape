@@ -9,6 +9,7 @@ import { vec3 } from "../../lib/gl-matrix_3.3.0/esm/index.js"
 import { create_button, create_slider, create_hotkey_action } from "../cg_libraries/cg_web.js"
 import { ResourceManager } from "../scene_resources/resource_manager.js"
 import { ProceduralTextureGenerator } from "../render/procedural_texture_generator.js"
+import { quat } from "../../lib/gl-matrix_3.3.0/esm/index.js"
 
 
 export class DemoScene extends Scene {
@@ -65,22 +66,29 @@ export class DemoScene extends Scene {
     place_random_trees(this.dynamic_objects, this.actors, terrain_mesh, this.TERRAIN_SCALE, this.WATER_LEVEL);
 
     // Add some meshes to the static objects list
-    this.static_objects.push({
+    const env_sphere = {
       translation: [0, 0, 0],
       scale: [80., 80., 80.],
+      rotation: quat.fromEuler(quat.create(), 0., 0., 0.),
       mesh_reference: 'mesh_sphere_env_map',
-      material: MATERIALS.sunset_sky
-    });
+      material: MATERIALS.smooth_sky
+    };
+    
+    
+    this.dynamic_objects.push(env_sphere);
+    this.actors["env_sphere"] = env_sphere;
 
     this.static_objects.push({
       translation: [0, 0, 0],
       scale: this.TERRAIN_SCALE,
+
       mesh_reference: 'mesh_terrain',
       material: MATERIALS.terrain
     });
 
     // Combine the dynamic & static objects into one array
     this.objects = this.static_objects.concat(this.dynamic_objects);
+    
 
     // We add the (static) lights to the actor list to allow them to be modified from the UI
     this.lights.forEach((light, i) => {
@@ -115,6 +123,21 @@ export class DemoScene extends Scene {
           const curr_pos = light.position;
           light.position = [curr_pos[0], curr_pos[1], this.ui_params.light_height[light_idx]];
         }
+      }
+      else if (name.includes("env_sphere")) {
+        const sphere = this.actors[name];
+        sphere.rotation_angle = 0;
+
+        sphere.evolve = (dt) => {
+          const rotation_speed = 0.2;
+          sphere.rotation_angle += dt * rotation_speed;
+        
+          if (sphere.rotation_angle >= 2 * Math.PI) {
+            sphere.rotation_angle -= 2 * Math.PI;
+          }
+          quat.fromEuler(sphere.rotation, 0, 0, sphere.rotation_angle * 180 / Math.PI);
+        }
+        
       }
     }
   }

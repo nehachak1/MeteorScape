@@ -137,6 +137,8 @@ export class ResourceManager{
         return [
             'kloppenheim_07_puresky_blur.jpg',
             'pine.png',
+            'nightsky.png',
+            'mixedsky.jpg'
           ];
     }
 
@@ -152,6 +154,7 @@ export class ResourceManager{
             'noise.vert.glsl', 'noise.frag.glsl',
             `buffer_to_screen.vert.glsl`, `buffer_to_screen.frag.glsl`,
             'terrain.vert.glsl', 'terrain.frag.glsl',
+            'terrain_blender.frag.glsl', 'terrain_blender.vert.glsl'
           ];
     }
 
