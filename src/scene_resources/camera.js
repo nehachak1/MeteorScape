@@ -82,8 +82,12 @@ export class TurntableCamera {
         // Construct mat_model_to_world from translation and scale.
         // If we wanted to have a rotation too, we could use mat4.fromRotationTranslationScale.
         const mat_model_to_world = mat4.create();
-        mat4.fromTranslation(mat_model_to_world, object.translation);
-        mat4.scale(mat_model_to_world, mat_model_to_world, object.scale);
+        if(object.rotation != undefined){
+            mat4.fromRotationTranslationScale(mat_model_to_world, object.rotation, object.translation, object.scale);
+        }else{
+            mat4.fromTranslation(mat_model_to_world, object.translation);
+            mat4.scale(mat_model_to_world, mat_model_to_world, object.scale);
+        }
 
         const mat_model_view = mat4.create();
         const mat_model_view_projection = mat4.create();
@@ -132,7 +136,7 @@ export class TurntableCamera {
             "angle_y: " + this.angle_y,
             "look_at " + this.look_at,
         );
-    }
+    }   
 
     /**
      * Update the camera distance_factor to produce a zoom in / zoom out effect

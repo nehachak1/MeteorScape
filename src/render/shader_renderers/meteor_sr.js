@@ -44,7 +44,8 @@ export class MeteorRenderer {
         u_view_proj: regl.prop("view_proj"),
         u_cam_right: regl.prop("cam_right"),
         u_cam_up: regl.prop("cam_up"),
-        u_stretch_scale: regl.prop("stretch_scale")
+        u_stretch_scale: regl.prop("stretch_scale"),
+        u_time: regl.prop('u_time')
       },
       elements: this.buffers.elements,
       blend: {
@@ -131,7 +132,8 @@ get_light_sources(time = 0) {
       view_proj,
       cam_right,
       cam_up,
-      stretch_scale
+      stretch_scale,
+      u_time: performance.now() / 1000
     });
   }
 }

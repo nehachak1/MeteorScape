@@ -1,4 +1,3 @@
-
 import { TurntableCamera } from "../scene_resources/camera.js"
 import * as MATERIALS from "../render/materials.js"
 import { cg_mesh_make_uv_sphere } from "../cg_libraries/cg_mesh.js"
@@ -10,7 +9,7 @@ import { create_button, create_slider, create_hotkey_action } from "../cg_librar
 import { ResourceManager } from "../scene_resources/resource_manager.js"
 import { ProceduralTextureGenerator } from "../render/procedural_texture_generator.js"
 import { MeteorRenderer } from '../render/shader_renderers/meteor_sr.js';
-
+import { quat } from "../../lib/gl-matrix_3.3.0/esm/index.js"
 
 export class DemoScene extends Scene {
 
@@ -41,13 +40,17 @@ export class DemoScene extends Scene {
     // Add lights
     this.lights.push({
       position : [-4,-5,7],
-      color: [0.75, 0.53, 0.45]
+      color: [0.75, 0.53, 0.45]  // Warm light
     });
     this.lights.push({
       position : [6,4,6],
-      color: [0.0, 0.0, 0.3]
+      color: [0.63, 0.63, 0.63]  // Neutral light
     });
-    
+    this.lights.push({
+      position : [-6,-4,-6],
+      color: [0.3, 0.3, 0.3]  // Low intensity light
+    });
+
     // Add a procedurally generated mesh
     const height_map = this.procedural_texture_generator.compute_texture(
       "perlin_heightmap", 
@@ -55,11 +58,8 @@ export class DemoScene extends Scene {
       {width: 96, height: 96, mouse_offset: [-12.24, 8.15]}
     );
 
-    //console.log("Center height:", height_map.get(48, 48));
-    //console.log("Corner height:", height_map.get(0, 0));
-
     this.WATER_LEVEL = -0.03125;
-    this.TERRAIN_SCALE = [10,10,10];
+    this.TERRAIN_SCALE = [10, 10, 10];
     const terrain_mesh = terrain_build_mesh(height_map, this.WATER_LEVEL);
     this.resource_manager.add_procedural_mesh("mesh_terrain", terrain_mesh);
     this.resource_manager.add_procedural_mesh("mesh_sphere_env_map", cg_mesh_make_uv_sphere(16));
@@ -71,22 +71,29 @@ export class DemoScene extends Scene {
     place_random_trees(this.dynamic_objects, this.actors, terrain_mesh, this.TERRAIN_SCALE, this.WATER_LEVEL);
 
     // Add some meshes to the static objects list
-    this.static_objects.push({
+    const env_sphere = {
       translation: [0, 0, 0],
       scale: [80., 80., 80.],
+      rotation: quat.fromEuler(quat.create(), 0., 0., 0.),
       mesh_reference: 'mesh_sphere_env_map',
-      material: MATERIALS.sunset_sky
-    });
+      material: MATERIALS.smooth_sky
+    };
+    
+    
+    this.dynamic_objects.push(env_sphere);
+    this.actors["env_sphere"] = env_sphere;
 
     this.static_objects.push({
       translation: [0, 0, 0],
       scale: this.TERRAIN_SCALE,
+
       mesh_reference: 'mesh_terrain',
       material: MATERIALS.terrain
     });
 
     // Combine the dynamic & static objects into one array
     this.objects = this.static_objects.concat(this.dynamic_objects);
+    
 
     // We add the (static) lights to the actor list to allow them to be modified from the UI
     this.lights.forEach((light, i) => {
@@ -98,7 +105,6 @@ export class DemoScene extends Scene {
    * Initialize the evolve function that describes the behaviour of each actor 
    */
   initialize_actor_actions(){
-    
     for (const name in this.actors) {
       // Pine tree
       if (name.includes("tree")){
@@ -122,6 +128,26 @@ export class DemoScene extends Scene {
           light.position = [curr_pos[0], curr_pos[1], this.ui_params.light_height[light_idx]];
         }
       }
+      else if (name.includes("env_sphere")) {
+        const sphere = this.actors[name];
+        sphere.rotation_angle = 0;
+
+        sphere.evolve = (dt) => {
+          const rotation_speed = 0.2;
+          sphere.rotation_angle += dt * rotation_speed;
+        
+          if (sphere.rotation_angle >= 2 * Math.PI) {
+            sphere.rotation_angle -= 2 * Math.PI;
+          }
+          quat.fromEuler(sphere.rotation, 0, 0, sphere.rotation_angle * 180 / Math.PI);
+        }
+        
+      }
+      this.actors["meteor_fx"] = {
+    evolve: (dt) => {
+      this.meteor_renderer.update(dt);
+    }
+  };
     }
 
       this.actors["meteor_fx"] = {
@@ -136,7 +162,6 @@ export class DemoScene extends Scene {
    * This function is called in main() if the scene is active.
    */
   initialize_ui_params(){
-
     this.ui_params.light_height = [7, 6];
 
     // Set preset view
@@ -315,4 +340,3 @@ function pseudo_random_int(index) {
   index = (index * 48271) % 2147483647; // Prime modulus
   return (index & 0x7FFFFFFF); 
 }
-
