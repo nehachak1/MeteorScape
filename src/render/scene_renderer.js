@@ -99,7 +99,11 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
 
         // Get dynamic meteor lights, if available
         const time = frame.time || performance.now() / 1000;
-        const meteor_lights = scene.meteor_renderer?.get_light_sources?.(time) || [];
+        const sphere = scene.actors["env_sphere"];
+        const angle = sphere?.rotation_angle ?? 0;
+        const isNight = (angle <= (Math.PI / 2 - 1.1)) || (angle >= (3 * Math.PI / 2 - 1.3));
+
+        const meteor_lights = isNight && scene.meteor_renderer?.get_light_sources?.(time) || [];
 
         // Limit number of dynamic lights (optional but recommended)
         const MAX_DYNAMIC_LIGHTS = 4;
@@ -172,10 +176,7 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
 
         // Visualize cubemap
         // this.mirror.env_capture.visualize();
-        if (scene.meteor_renderer) {
-            /*const view_proj = mat4.create();
-            mat4.multiply(view_proj, scene.camera.mat.projection, scene.camera.mat.view); // viewProj = proj * view
-            scene.meteor_renderer.render(view_proj);*/
+        if (scene.meteor_renderer && scene.meteor_renderer.should_render) {
             const view_proj = mat4.create();
             mat4.multiply(view_proj, scene.camera.mat.projection, scene.camera.mat.view);
           
@@ -183,13 +184,13 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
               scene.camera.mat.view[0],
               scene.camera.mat.view[4],
               scene.camera.mat.view[8]
-            ]; // X-axis of view matrix
+            ];
           
             const cam_up = [
               scene.camera.mat.view[1],
               scene.camera.mat.view[5],
               scene.camera.mat.view[9]
-            ]; // Y-axis of view matrix
+            ];
           
             scene.meteor_renderer.render({
               view_proj,
@@ -197,9 +198,10 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
               cam_up,
               stretch_scale: 8.0
             });
-
-            scene.lights = original_lights;
           }
+          
+          // Restore original lights regardless
+          scene.lights = original_lights;          
 
     }
 }

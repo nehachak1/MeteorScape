@@ -135,6 +135,7 @@ export class DemoScene extends Scene {
         sphere.evolve = (dt) => {
           const rotation_speed = 0.2;
           sphere.rotation_angle += dt * rotation_speed;
+          console.log(sphere.rotation_angle);
         
           if (sphere.rotation_angle >= 2 * Math.PI) {
             sphere.rotation_angle -= 2 * Math.PI;
@@ -143,18 +144,24 @@ export class DemoScene extends Scene {
         }
         
       }
-      this.actors["meteor_fx"] = {
-    evolve: (dt) => {
-      this.meteor_renderer.update(dt);
-    }
-  };
     }
 
-      this.actors["meteor_fx"] = {
-    evolve: (dt) => {
-      this.meteor_renderer.update(dt);
-    }
-  };
+    this.actors["meteor_fx"] = {
+      evolve: (dt) => {
+        const sphere = this.actors["env_sphere"];
+        const angle = sphere.rotation_angle;
+    
+        const isNight = (angle <= (Math.PI / 2 - 1.1)) || (angle >= (3 * Math.PI / 2 - 1.3));
+    
+        if (isNight) {
+          this.meteor_renderer.update(dt);
+          this.meteor_renderer.should_render = true;
+        } else {
+          this.meteor_renderer.should_render = false;
+        }
+      }
+    };
+    
   }
 
   /**
