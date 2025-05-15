@@ -1,14 +1,3 @@
-/*precision mediump float;
-
-varying float v_alpha;
-varying vec2 v_uv;
-
-void main() {
-    float dist = distance(v_uv, vec2(0.5));
-    float falloff = smoothstep(0.5, 0.0, dist);
-    gl_FragColor = vec4(1.0, 0.4, 0.1, v_alpha * falloff);
-}*/
-
 precision mediump float;
 
 varying float v_alpha;
@@ -16,27 +5,29 @@ varying vec2 v_uv;
 uniform float u_time;
 
 void main() {
-    // Recenter and stretch UV vertically to get a flame-like shape
+    // Recenter UVs to range [-0.5, 0.5]
     vec2 uv = v_uv - vec2(0.5);
-    uv.y *= 2.5; // elongate vertically
 
-    float dist = length(uv); // elliptical distance
+    // Taper vertically slightly (like a teardrop), not stretch
+    uv.y *= mix(1.0, 1.6, smoothstep(0.0, 0.5, abs(uv.x)));
 
-    // Radial fade (soft edges)
-    float falloff = 1.0 - smoothstep(0.2, 0.6, dist);
+    // True radial falloff
+    float dist = length(uv);
 
-    // Flicker (slight intensity variation over time)
-    float flicker = 0.85 + 0.15 * sin(u_time * 15.0 + dist * 30.0);
+    // Soft edge fade
+    float falloff = 1.0 - smoothstep(0.15, 0.45, dist);
 
-    // Color gradient: core is white-hot, edge is orange/red
-    vec3 core_color = vec3(1.0, 1.0, 0.8);   // hot white center
-    vec3 edge_color = vec3(1.0, 0.3, 0.0);   // reddish orange
-    vec3 color = mix(edge_color, core_color, 1.0 - dist * 2.0);
+    // Flame flicker
+    float flicker = 0.85 + 0.15 * sin(u_time * 20.0 + dist * 40.0);
 
+    // Hot core gradient (white → orange/red)
+    vec3 core = vec3(1.0, 1.0, 0.85);
+    vec3 edge = vec3(1.0, 0.3, 0.05);
+    vec3 color = mix(edge, core, 1.0 - dist * 2.5);
     color *= flicker;
 
-    // Final alpha: based on age, shape falloff, and flicker
-    float final_alpha = clamp(v_alpha * falloff * flicker * 1.5, 0.0, 1.0);
+    // Final alpha based on age + shape + flicker
+    float final_alpha = clamp(v_alpha * falloff * flicker * 1.2, 0.0, 1.0);
 
     gl_FragColor = vec4(color, final_alpha);
 }
