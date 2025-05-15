@@ -1,7 +1,7 @@
 export class MeteorRenderer {
   constructor(regl, resource_manager) {
     this.regl = regl;
-    this.maxMeteors = 10;
+    this.maxMeteors = 5;
     this.meteors = [];
 
     this.vert = resource_manager.get_shader("meteor_quad.vert.glsl");
@@ -89,6 +89,7 @@ get_light_sources(time = 0) {
   });
 }
 
+
   //render(view_proj) 
   render({ view_proj, cam_right, cam_up, stretch_scale }) {
     //const cam_right = [1, 0, 0];
@@ -96,9 +97,6 @@ get_light_sources(time = 0) {
     const offsets = [
       [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]
     ];
-
-    console.log("Active meteors:", this.meteors.length);
-
 
     const vCount = this.meteors.length;
     for (let i = 0; i < vCount; i++) {
@@ -135,6 +133,7 @@ get_light_sources(time = 0) {
       stretch_scale,
       u_time: performance.now() / 1000
     });
+
   }
 }
 
