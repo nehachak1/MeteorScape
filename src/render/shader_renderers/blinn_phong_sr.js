@@ -29,7 +29,9 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
         const inputs = [];
 
         let ambient_factor = scene.ambient_factor;
-
+        let fog_color= [0.7, 0.7, 0.8];
+        let fog_near= 20.0;
+        let fog_far= 100.0;
         // For every light in the scene we render the blinn-phong contributions
         // Results will be added on top of each other (see this.blend())
         scene.lights.forEach(light => {
@@ -67,7 +69,10 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
                     material_texture: texture,
                     is_textured: is_textured,
                     material_base_color: obj.material.color,
-                    material_shininess: obj.material.shininess
+                    material_shininess: obj.material.shininess,
+                    fog_color: fog_color,
+                    fog_near: fog_near,
+                    fog_far: fog_far
                 });
 
             }
@@ -121,7 +126,10 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
             material_texture: regl.prop('material_texture'),
             is_textured: regl.prop('is_textured'),
             material_base_color: regl.prop('material_base_color'),
-            material_shininess: regl.prop('material_shininess')
+            material_shininess: regl.prop('material_shininess'),
+            fog_color: regl.prop('fog_color'),
+            fog_near: regl.prop('fog_near'),
+            fog_far: regl.prop('fog_far')
         };
     }
 }

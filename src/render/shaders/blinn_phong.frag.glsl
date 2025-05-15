@@ -1,5 +1,9 @@
 precision mediump float;
 
+uniform vec3 fog_color;      // Color of the fog (e.g. light gray or sky blue)
+uniform float fog_near;      // Start distance of fog
+uniform float fog_far;       // End distance of fog
+
 // Varying values passed from the vertex shader
 varying vec3 v2f_frag_pos;
 varying vec3 v2f_normal;
@@ -48,6 +52,11 @@ void main()
 
     // Compute pixel color
     vec3 color = ambient + (attenuation * light_color * material_color * (diffuse + specular));
+    float dist = -v2f_frag_pos.z; // NEW — works better with camera space depth
+ // distance from camera
+    float fog_factor = clamp((fog_far - dist) / (fog_far - fog_near), 0.0, 1.0);
 
-	gl_FragColor = vec4(color, 1.);; // output: RGBA in 0..1 range
+    vec3 final_color = mix(fog_color, color, fog_factor);
+
+	gl_FragColor = vec4(final_color, 1.);; // output: RGBA in 0..1 range
 }
