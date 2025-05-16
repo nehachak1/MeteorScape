@@ -57,7 +57,7 @@ export class DemoScene extends Scene {
       {width: 128, height: 128, mouse_offset: [-12.24, 8.15]}
     );
 
-    this.WATER_LEVEL = -0.03125;
+    this.WATER_LEVEL = -0.5;
     this.TERRAIN_SCALE = [75, 75, 50];
     const terrain_mesh = terrain_build_mesh(height_map, this.WATER_LEVEL);
     this.resource_manager.add_procedural_mesh("mesh_terrain", terrain_mesh);

@@ -34,14 +34,36 @@ void main()
     vec3 material_color;
     float shininess;
 
+    float blend1 = terrain_water_level + 0.05;
+    float blend2 = terrain_water_level + 0.15;
+    float blend3 = terrain_water_level + 0.35;
+
     if (height <= terrain_water_level) {
         material_color = water_color;
         shininess = water_shininess;
+
+    } else if (height < blend1) {
+        float t = (height - terrain_water_level) / (blend1 - terrain_water_level);
+        material_color = mix(grass_color, rock_color, t);
+        shininess = mix(grass_shininess, rock_shininess, t);
+
+    } else if (height < blend2) {
+        float t = (height - blend1) / (blend2 - blend1);
+        material_color = mix(rock_color, peak_color, t);
+        shininess = mix(rock_shininess, peak_shininess, t);
+
+    } else if (height < blend3) {
+        // NEW: Smooth blend into snow
+        float t = (height - blend2) / (blend3 - blend2);
+        material_color = mix(peak_color, vec3(1.0), t);  // brighten snow if needed
+        shininess = mix(peak_shininess, 1.0, t);
+
     } else {
-        float a = (height - terrain_water_level) * 2.0;
-        material_color = mix(grass_color, peak_color, a);
-        shininess = mix(grass_shininess, peak_shininess, a);
+        material_color = peak_color;
+        shininess = peak_shininess;
     }
+
+
 
     vec3 v = normalize(-v2f_frag_pos);
     vec3 l = normalize(light_position - v2f_frag_pos); 

@@ -1,7 +1,7 @@
 export class MeteorRenderer {
   constructor(regl, resource_manager) {
     this.regl = regl;
-    this.maxMeteors = 30;
+    this.maxMeteors = 150; // Increased from 50 to 150
     this.meteors = [];
     this.trailParticles = [];
     this.burstParticles = [];
@@ -60,31 +60,28 @@ export class MeteorRenderer {
 
   spawnMeteor() {
     const pos = [
-      Math.random() * 100 - 50,        // Random X position
-      130.0 + Math.random() * 20,      // High Y spawn
-      Math.random() * 100 - 50         // Random Z position
+      Math.random() * 100 - 50,   // spawn anywhere on X axis
+      130.0 + Math.random() * 20, // high Y spawn
+      Math.random() * 100 - 50    // spawn anywhere on Z axis
     ];
   
-    // Define a diagonal direction vector with strong downward and horizontal components
-    const dir = [
-      (Math.random() < 0.5 ? -1 : 1) * 0.7,  // Strong diagonal X
-      -1.0,                                  // Always falling downward
-      (Math.random() < 0.5 ? -1 : 1) * 0.7   // Strong diagonal Z
-    ];
+    // Fixed direction roughly diagonally across mountain:
+    // X positive (right), Y down (-1), Z positive (forward)
+    const dir = [0.7, -3.0, 0.7];
   
-    // Normalize the direction vector to keep speed consistent
     const length = Math.hypot(...dir);
     const normDir = dir.map(d => d / length);
   
-    const speed = 25 + Math.random() * 10; // Consistent diagonal speed
+    const speed = 25 + Math.random() * 10;
     const vel = normDir.map(d => d * speed);
   
-    const lifetime = 1.5 + Math.random(); // Short meteor visibility
+    const lifetime = 3.0 + Math.random() * 2.0;
   
     this.meteors.push({ pos, vel, lifetime, age: 0 });
-  }
+  }  
   
   
+
   update(dt) {
     // Handle expired meteors and spawn bursts
     this.meteors.forEach(m => {
@@ -107,18 +104,21 @@ export class MeteorRenderer {
         }
       }
     });
-  
+
     // Remove expired meteors
     this.meteors = this.meteors.filter(m => m.age < m.lifetime);
-  
-    // Spawn new meteors
-    while (this.meteors.length < this.maxMeteors) {
-      this.spawnMeteor();
-      if (Math.random() < 0.5 && this.meteors.length < this.maxMeteors) {
+
+    // Spawn new meteors with higher frequency & multiple at once
+    this.spawn_timer = (this.spawn_timer || 0) + dt;
+
+    if (this.spawn_timer > 0.03 && this.meteors.length < this.maxMeteors) {
+      const toSpawn = Math.min(3, this.maxMeteors - this.meteors.length);
+      for (let i = 0; i < toSpawn; i++) {
         this.spawnMeteor();
       }
+      this.spawn_timer = 0;
     }
-  
+
     // Update active meteors
     this.meteors.forEach(m => {
       m.age += dt;
@@ -126,7 +126,7 @@ export class MeteorRenderer {
         m.pos[i] += m.vel[i] * dt * 3.0;
       }
       m.vel[1] += -9.81 * dt * 0.2; // gravity
-  
+
       this.trailParticles.push({
         pos: [...m.pos],
         vel: [...m.vel],
@@ -135,7 +135,7 @@ export class MeteorRenderer {
         age: 0
       });
     });
-  
+
     // Update trail particles
     this.trailParticles = this.trailParticles.filter(p => p.age < p.life);
     this.trailParticles.forEach(p => {
@@ -145,7 +145,7 @@ export class MeteorRenderer {
         p.pos[i] += p.vel[i] * dt * 0.2;
       }
     });
-  
+
     // Update burst particles
     this.burstParticles = this.burstParticles.filter(p => p.age < p.life);
     this.burstParticles.forEach(p => {
@@ -156,37 +156,31 @@ export class MeteorRenderer {
       }
     });
   }
-  
 
-get_light_sources(time = 0) {
-  return this.meteors.map((m, idx) => {
-    const flicker = 0.8 + 0.2 * Math.sin(time * 10 + idx); // animated pulse
-    const life_ratio = 1.0 - (m.age / m.lifetime);         // from 1 → 0
-    const base_intensity = 0.002;                          // adjust as needed
-    return {
-      position: [m.pos[0], m.pos[1], m.pos[2]],
-      color: [1.0, 0.6, 0.3],
-      intensity: base_intensity * flicker * life_ratio,
-      isMeteor: true
-    };
-  });
-}
+  get_light_sources(time = 0) {
+    return this.meteors.map((m, idx) => {
+      const flicker = 0.8 + 0.2 * Math.sin(time * 10 + idx); // animated pulse
+      const life_ratio = 1.0 - (m.age / m.lifetime);         // from 1 → 0
+      const base_intensity = 0.002;                          // adjust as needed
+      return {
+        position: [m.pos[0], m.pos[1], m.pos[2]],
+        color: [1.0, 0.6, 0.3],
+        intensity: base_intensity * flicker * life_ratio,
+        isMeteor: true
+      };
+    });
+  }
 
-  //render(view_proj) 
   render({ view_proj, cam_right, cam_up, stretch_scale }) {
-    //const cam_right = [1, 0, 0];
-    //const cam_up = [0, 0, 1]; // vertical up
     const offsets = [
       [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]
     ];
 
-    console.log("Active meteors:", this.meteors.length);
-
+    //console.log("Active meteors:", this.meteors.length);
 
     const vCount = this.meteors.length;
     for (let i = 0; i < vCount; i++) {
       const m = this.meteors[i];
-      //const fade_scale = 1.0 / this.maxMeteors;
       const alpha = 1 * (1.0 - m.age / m.lifetime);
       const base = i * 4;
 
@@ -208,9 +202,9 @@ get_light_sources(time = 0) {
     this.buffers.position.subdata(this.positions.subarray(0, vCount * 4 * 3));
     this.buffers.offset.subdata(this.offsets.subarray(0, vCount * 4 * 2));
     this.buffers.alpha.subdata(this.alphas.subarray(0, vCount * 4));
-    this.buffers.velocity.subdata(this.velocities.subarray(0, vCount * 4 * 3)); // 
+    this.buffers.velocity.subdata(this.velocities.subarray(0, vCount * 4 * 3));
 
-    // Draw
+    // Draw call
     this.draw({
       view_proj,
       cam_right,
@@ -218,8 +212,5 @@ get_light_sources(time = 0) {
       stretch_scale,
       u_time: performance.now() / 1000
     });
-
   }
 }
-
-  
