@@ -196,7 +196,7 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
               view_proj,
               cam_right,
               cam_up,
-              stretch_scale: 8.0
+              stretch_scale: 2.5
             });
           }
           

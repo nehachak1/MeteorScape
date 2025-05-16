@@ -25,8 +25,9 @@ void main() {
     vec3 tangent = normalize(cross(up_reference, motion_dir)); // horizontal side
     vec3 stretch_axis = motion_dir; // align quad vertically along velocity
 
-    // Build the quad using tangent and stretch axis
-    vec3 offset = a_offset.x * tangent + a_offset.y * stretch_axis * u_stretch_scale;
+    float speed = length(a_velocity);
+    float dynamic_stretch = clamp(speed * 0.03, 1.0, 4.0); // scale quad by speed
+    vec3 offset = a_offset.x * tangent + a_offset.y * stretch_axis * u_stretch_scale * dynamic_stretch;
 
     vec3 world_pos = a_position + offset;
     gl_Position = u_view_proj * vec4(world_pos, 1.0);
