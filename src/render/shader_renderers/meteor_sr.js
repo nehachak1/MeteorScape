@@ -124,8 +124,8 @@ export class MeteorRenderer {
       m.age += dt;
       for (let i = 0; i < 3; i++) {
         m.pos[i] += m.vel[i] * dt * 3.0;
+        m.vel[2] += -2.0 * dt;
       }
-      m.vel[1] += -9.81 * dt * 0.2; // gravity
 
       this.trailParticles.push({
         pos: [...m.pos],
@@ -157,11 +157,22 @@ export class MeteorRenderer {
     });
   }
 
-  get_light_sources(time = 0) {
+  get_light_sources(time = 0, sphere_angle = 0) {
+    const buffer = 1.2; 
+    const isNight = (
+      sphere_angle <= (Math.PI / 2 - buffer) ||
+      sphere_angle >= (3 * Math.PI / 2 - buffer)
+    );
+  
+    if (!isNight) {
+      return []; 
+    }
+  
     return this.meteors.map((m, idx) => {
-      const flicker = 0.8 + 0.2 * Math.sin(time * 10 + idx); // animated pulse
-      const life_ratio = 1.0 - (m.age / m.lifetime);         // from 1 → 0
-      const base_intensity = 0.002;                          // adjust as needed
+      const flicker = 0.8 + 0.2 * Math.sin(time * 10 + idx); 
+      const life_ratio = 1.0 - (m.age / m.lifetime);
+      const base_intensity = 0.002;
+  
       return {
         position: [m.pos[0], m.pos[1], m.pos[2]],
         color: [1.0, 0.6, 0.3],
@@ -175,8 +186,6 @@ export class MeteorRenderer {
     const offsets = [
       [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]
     ];
-
-    //console.log("Active meteors:", this.meteors.length);
 
     const vCount = this.meteors.length;
     for (let i = 0; i < vCount; i++) {
