@@ -7,10 +7,10 @@ import { deg_to_rad, mat4_to_string, vec_to_string, mat4_matmul_many } from "../
 export class TurntableCamera {
 
     constructor() {
-        this.angle_z = Math.PI * 0.2; // in radians!
-        this.angle_y = -Math.PI / 6; // in radians!
-        this.distance_factor = 1.;
-        this.distance_base = 15.;
+        this.angle_y = 0.4208;          
+        this.angle_z = -0.1619;  
+        this.distance_base = 53.98;    
+        this.distance_factor = 1.0;    
         this.look_at = [0, 0, 0];
         
         this.mat = {
@@ -189,4 +189,22 @@ export class TurntableCamera {
 
         this.update_cam_transform();
     }
+
+    get_position() {
+        const r = this.distance_base * this.distance_factor;
+    
+        const pos = vec3.fromValues(-r, 0, 0);
+    
+        const rot_y = mat4.fromYRotation(mat4.create(), this.angle_y);
+        const rot_z = mat4.fromZRotation(mat4.create(), this.angle_z);
+    
+        const rotation = mat4.create();
+        mat4.multiply(rotation, rot_z, rot_y); // Note order: Z then Y
+    
+        vec3.transformMat4(pos, pos, rotation);
+        vec3.add(pos, pos, this.look_at);
+    
+        return pos;
+    }
+    
 }

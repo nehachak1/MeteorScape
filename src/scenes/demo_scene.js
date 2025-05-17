@@ -114,7 +114,7 @@ export class DemoScene extends Scene {
         sphere.evolve = (dt) => {
           const rotation_speed = 0.2;
           sphere.rotation_angle += dt * rotation_speed;
-          console.log(sphere.rotation_angle);
+          //console.log(sphere.rotation_angle);
         
           if (sphere.rotation_angle >= 2 * Math.PI) {
             sphere.rotation_angle -= 2 * Math.PI;

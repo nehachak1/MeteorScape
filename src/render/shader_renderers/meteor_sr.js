@@ -158,10 +158,9 @@ export class MeteorRenderer {
   }
 
   get_light_sources(time = 0, sphere_angle = 0) {
-    const buffer = 1.2; 
     const isNight = (
-      sphere_angle <= (Math.PI / 2 - buffer) ||
-      sphere_angle >= (3 * Math.PI / 2 - buffer)
+      sphere_angle <= (Math.PI / 2 - 1.1) ||
+      sphere_angle >= (3 * Math.PI / 2 - 1.3)
     );
   
     if (!isNight) {

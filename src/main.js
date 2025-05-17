@@ -126,6 +126,7 @@ async function main() {
   // Time variable
   let dt = 0;
   let prev_regl_time = 0;
+  let lastLogTime = 0;
 
   regl.frame((frame) => {
 
@@ -162,6 +163,15 @@ async function main() {
 
     scene_renderer.render(scene_state);
 
+    // Log camera position every 1 second
+    if (frame.time - lastLogTime > 1.0) {
+      const camPos = active_scene.camera.get_position();
+      const lookAt = active_scene.camera.look_at;
+      console.log(
+        `Camera Position: x=${camPos[0].toFixed(2)}, y=${camPos[1].toFixed(2)}, z=${camPos[2].toFixed(2)} | Looking at: ${lookAt.map(v => v.toFixed(2)).join(", ")}`
+      );
+      lastLogTime = frame.time;
+    }
   })
 
 
