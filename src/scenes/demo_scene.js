@@ -43,7 +43,7 @@ export class DemoScene extends Scene {
     });
     // this.lights.push({
     //   position : [150, 150, 100],     // Opposite direction for fill light
-    //   color: [0.63, 0.63, 0.63]       // Neutral light for balance
+    //   color: [0.4, 0.4, 0.4]       // Neutral light for balance
     // });
     // this.lights.push({
     //   position : [0, 0, 300],         // Overhead light to brighten center

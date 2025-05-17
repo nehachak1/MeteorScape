@@ -40,6 +40,8 @@ vec3 computeLighting(vec3 material_color, vec3 frag_pos, vec3 normal) {
 
 vec3 applyFog(vec3 lit_color, float dist) {
     float fog_factor = clamp((fog_far - dist) / (fog_far - fog_near), 0.0, 1.0);
+    // fog_factor = fog_factor-0.3;
+
     vec3 mixed = mix(fog_color, lit_color, fog_factor);
 
     return mixed;
