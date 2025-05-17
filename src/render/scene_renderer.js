@@ -9,7 +9,6 @@
     import { ResourceManager } from "../scene_resources/resource_manager.js"
 import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
 
-    import { TerrainBlenderRender } from "./shader_renderers/terrain_blender_sr.js"
 
     export class SceneRenderer {
 
@@ -141,14 +140,14 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
                 this.terrain.render(scene_state);
 
                 // Render shaded objects
-                this.blinn_phong.render(scene_state);
+                this.blinn_phong.render(scene_state, isNight);
 
                 // Render the reflection of mirror objects on top
                 this.mirror.render(scene_state, (s_s) => {
                     this.pre_processing.render(scene_state);
                     this.flat_color.render(s_s);
                     this.terrain.render(scene_state);
-                    this.blinn_phong.render(s_s);
+                    this.blinn_phong.render(s_s, isNight);
                 });
             })
 

@@ -23,13 +23,12 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
      * Render the objects of the scene_state with its shader
      * @param {*} scene_state 
      */
-    render(scene_state){
+    render(scene_state, isNight){
 
         const scene = scene_state.scene;
         const inputs = [];
-
         let ambient_factor = scene.ambient_factor;
-        let fog_color= [0.7, 0.7, 0.7]; 
+        let fog_color= [0.4, 0.4, 0.4]; 
         let fog_near= 0.0;
         let fog_far= 100.0;
         // For every light in the scene we render the blinn-phong contributions
@@ -72,7 +71,8 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
                     material_shininess: obj.material.shininess,
                     fog_color: fog_color,
                     fog_near: fog_near,
-                    fog_far: fog_far
+                    fog_far: fog_far,
+                    isNight:isNight
                 });
 
             }
@@ -129,7 +129,8 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
             material_shininess: regl.prop('material_shininess'),
             fog_color: regl.prop('fog_color'),
             fog_near: regl.prop('fog_near'),
-            fog_far: regl.prop('fog_far')
+            fog_far: regl.prop('fog_far'),
+            isNight: regl.prop('isNight')
         };
     }
 }

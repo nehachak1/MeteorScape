@@ -3,6 +3,7 @@ precision mediump float;
 uniform vec3 fog_color;
 uniform float fog_near;
 uniform float fog_far;
+uniform bool isNight;
 
 varying vec3 v2f_frag_pos;
 varying vec3 v2f_normal;
@@ -32,19 +33,14 @@ vec3 computeLighting(vec3 material_color, vec3 frag_pos, vec3 normal) {
     // float attenuation = 1.0 / pow(light_distance, 0.25);
     float attenuation = 1.0 / (1.0 + 0.5 * light_distance + 0.3 * light_distance * light_distance);
 
-    vec3 lighting = attenuation * light_color * material_color *
-                    (diffuse + specular);
+    vec3 lighting = attenuation * light_color * material_color *(diffuse + specular);
 
     return ambient + lighting;
 }
 
 vec3 applyFog(vec3 lit_color, float dist) {
     float fog_factor = clamp((fog_far - dist) / (fog_far - fog_near), 0.0, 1.0);
-    fog_factor = pow(fog_factor, 3.0);  // Make fog denser
     vec3 mixed = mix(fog_color, lit_color, fog_factor);
-
-    mixed = mixed / (mixed + vec3(1.0));
-    mixed -= vec3(0.3);
 
     return mixed;
 }
@@ -59,7 +55,10 @@ void main() {
     vec3 normal = normalize(v2f_normal);
     vec3 lit_color = computeLighting(material_color, v2f_frag_pos, normal);
     float dist = length(v2f_frag_pos);
-    vec3 final_color = applyFog(lit_color, dist);
-
+    vec3 final_color = lit_color;
+    if(!isNight){
+        final_color = applyFog(lit_color, dist);
+    }
+    
     gl_FragColor = vec4(clamp(final_color, 0.0, 1.0), 1.0);
 }
