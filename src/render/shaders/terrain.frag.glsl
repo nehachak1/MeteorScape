@@ -25,6 +25,37 @@ uniform sampler2D normal_map;
 uniform float ambient_factor;
 const float terrain_water_level = -0.03125 + 1e-6;
 
+vec3 terrain_color_from_height(float h) {
+    float level_water = terrain_water_level - 0.3;
+    float level_rock  = terrain_water_level - 0.15;
+    float level_peak  = terrain_water_level + 0.05;
+
+    // Blend water to rock
+    float t1 = smoothstep(level_water - 0.3, level_rock, h);
+    vec3 water_to_rock = mix(water_color, rock_color, t1);
+
+    // Blend rock to peak
+    float t2 = smoothstep(level_rock, level_peak, h);
+    vec3 rock_to_peak = mix(rock_color, peak_color, t2);
+
+    // Final blend: weighted average depending on height
+    return mix(water_to_rock, rock_to_peak, t2);
+}
+
+float terrain_shininess_from_height(float h) {
+    float level_water = terrain_water_level;
+    float level_rock  = terrain_water_level - 0.15;
+    float level_peak  = terrain_water_level + 0.05;
+
+    float t1 = smoothstep(level_water - 0.05, level_rock, h);
+    float water_to_rock = mix(water_shininess, rock_shininess, t1);
+
+    float t2 = smoothstep(level_rock, level_peak, h);
+    float rock_to_peak = mix(rock_shininess, peak_shininess, t2);
+
+    return mix(water_to_rock, rock_to_peak, t2);
+}
+
 void main()
 {
     float material_ambient = 0.1; 
@@ -38,32 +69,8 @@ void main()
     float blend2 = terrain_water_level + 0.15;
     float blend3 = terrain_water_level + 0.35;
 
-    if (height <= terrain_water_level) {
-        material_color = water_color;
-        shininess = water_shininess;
-
-    } else if (height < blend1) {
-        float t = (height - terrain_water_level) / (blend1 - terrain_water_level);
-        material_color = mix(grass_color, rock_color, t);
-        shininess = mix(grass_shininess, rock_shininess, t);
-
-    } else if (height < blend2) {
-        float t = (height - blend1) / (blend2 - blend1);
-        material_color = mix(rock_color, peak_color, t);
-        shininess = mix(rock_shininess, peak_shininess, t);
-
-    } else if (height < blend3) {
-        // NEW: Smooth blend into snow
-        float t = (height - blend2) / (blend3 - blend2);
-        material_color = mix(peak_color, vec3(1.0), t);  // brighten snow if needed
-        shininess = mix(peak_shininess, 1.0, t);
-
-    } else {
-        material_color = peak_color;
-        shininess = peak_shininess;
-    }
-
-
+    material_color = terrain_color_from_height(height);
+    shininess = terrain_shininess_from_height(height);
 
     vec3 v = normalize(-v2f_frag_pos);
     vec3 l = normalize(light_position - v2f_frag_pos); 

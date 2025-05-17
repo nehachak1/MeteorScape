@@ -39,7 +39,7 @@ export class DemoScene extends Scene {
     // Add lights
     this.lights.push({
       position : [-150, -150, 100],   // High and far from one side
-      color: [0.75, 0.53, 0.45]       // Warm sunrise-like light
+      color: [0.4, 0.4, 0.4]      
     });
     // this.lights.push({
     //   position : [150, 150, 100],     // Opposite direction for fill light

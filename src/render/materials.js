@@ -131,11 +131,14 @@ export const pine = new DiffuseMaterial({
 });
 
 export const terrain = new TerrainMaterial({
-    water_color: [0.40, 0.50, 0.50],  
-    grass_color: [1, 1, 1],    
+    water_color: [0.45, 0.5, 0.4],  
+    grass_color: [0.9, 0.9, 0.9],    
     rock_color: [0.4, 0.4, 0.4],         
     peak_color: [1.0, 1.0, 1.0],     
-
+    water_shininess: 3, 
+    grass_shininess: 1.5,
+    rock_shininess: 3,
+    peak_shininess: 1,
     normal_map: 'terrain_normal',
     normal_map_strength: 0.9
 });
