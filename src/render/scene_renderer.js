@@ -34,7 +34,7 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
             this.mirror = new MirrorShaderRenderer(regl, resource_manager);
             this.shadows = new ShadowsShaderRenderer(regl, resource_manager);
             this.map_mixer = new MapMixerShaderRenderer(regl, resource_manager);
-            this.terrain_blender = new TerrainBlenderRender(regl, resource_manager);
+            // this.terrain_blender = new TerrainBlenderRender(regl, resource_manager);
 
             // Create textures & buffer to save some intermediate renders into a texture
             this.create_texture_and_buffer("shadows", {}); 

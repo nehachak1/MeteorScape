@@ -31,7 +31,7 @@ void main()
 	// Blinn-Phong lighting model 
     vec3 v = normalize(-v2f_frag_pos);
     vec3 l = normalize(light_position - v2f_frag_pos);
-    vec3 n = normalize(v2f_normal);
+    vec3 n = normalize( v2f_normal);
 	vec3 h = normalize(l + v);
 
     float h_dot_n = clamp(dot(h, n), 1e-12, 1.);
@@ -52,11 +52,12 @@ void main()
 
     // Compute pixel color
     vec3 color = ambient + (attenuation * light_color * material_color * (diffuse + specular));
-    float dist = -v2f_frag_pos.z; // NEW — works better with camera space depth
- // distance from camera
+    float dist = length(v2f_frag_pos); 
+    
     float fog_factor = clamp((fog_far - dist) / (fog_far - fog_near), 0.0, 1.0);
 
     vec3 final_color = mix(fog_color, color, fog_factor);
+    final_color = final_color / (final_color + vec3(1.0));
 
-	gl_FragColor = vec4(final_color, 1.);; // output: RGBA in 0..1 range
+	gl_FragColor = vec4(clamp(final_color, 0.0, 1.0), 1.);; // output: RGBA in 0..1 range
 }

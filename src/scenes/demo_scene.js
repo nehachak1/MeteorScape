@@ -41,14 +41,14 @@ export class DemoScene extends Scene {
       position : [-150, -150, 100],   // High and far from one side
       color: [0.75, 0.53, 0.45]       // Warm sunrise-like light
     });
-    this.lights.push({
-      position : [150, 150, 100],     // Opposite direction for fill light
-      color: [0.63, 0.63, 0.63]       // Neutral light for balance
-    });
-    this.lights.push({
-      position : [0, 0, 300],         // Overhead light to brighten center
-      color: [0.3, 0.3, 0.3]          // Dimmer top-down light
-    });
+    // this.lights.push({
+    //   position : [150, 150, 100],     // Opposite direction for fill light
+    //   color: [0.63, 0.63, 0.63]       // Neutral light for balance
+    // });
+    // this.lights.push({
+    //   position : [0, 0, 300],         // Overhead light to brighten center
+    //   color: [0.3, 0.3, 0.3]          // Dimmer top-down light
+    // });
 
     // Add a procedurally generated mesh
     const height_map = this.procedural_texture_generator.compute_texture(

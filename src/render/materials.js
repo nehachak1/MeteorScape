@@ -76,6 +76,7 @@ class TerrainMaterial extends Material {
         normal_map = 'terrain_normal.jpg',
     }) {
         super();
+        this.color = grass_color;
         this.water_color = water_color;
         this.water_shininess = water_shininess;
         this.grass_color = grass_color;
@@ -135,6 +136,6 @@ export const terrain = new TerrainMaterial({
     rock_color: [0.4, 0.4, 0.4],         
     peak_color: [1.0, 1.0, 1.0],     
 
-    normal_map: 'terrain_normal.jpg',
+    normal_map: 'terrain_normal',
     normal_map_strength: 0.9
 });
