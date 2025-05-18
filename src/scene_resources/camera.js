@@ -146,7 +146,7 @@ export class TurntableCamera {
         const factor_mul_base = 1.18;
         const factor_mul = (deltaY > 0) ? factor_mul_base : 1. / factor_mul_base;
         this.distance_factor *= factor_mul;
-        this.distance_factor = Math.max(0.02, Math.min(this.distance_factor, 4));
+        this.distance_factor = Math.max(0.02, Math.min(this.distance_factor, 1.45));
 
         this.update_cam_transform();
     }
