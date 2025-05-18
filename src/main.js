@@ -161,7 +161,11 @@ async function main() {
       Render the scene
     ---------------------------------------------------------------*/
 
-    scene_renderer.render(scene_state);
+    //scene_renderer.render(scene_state);
+    scene_renderer.render(
+      scene_state,
+      active_scene.meteor_renderer?.force_on ?? false 
+    );
 
     // Log camera position every 1 second
     if (frame.time - lastLogTime > 1.0) {

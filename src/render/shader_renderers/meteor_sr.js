@@ -1,10 +1,12 @@
 export class MeteorRenderer {
-  constructor(regl, resource_manager) {
+  constructor(regl, resource_manager, meteor_mode) {
     this.regl = regl;
     this.maxMeteors = 150; // Increased from 50 to 150
     this.meteors = [];
     this.trailParticles = [];
     this.burstParticles = [];
+    this.meteor_mode = meteor_mode;
+    this.force_on = false;
 
     this.vert = resource_manager.get_shader("meteor_quad.vert.glsl");
     this.frag = resource_manager.get_shader("meteor_quad.frag.glsl");
@@ -181,9 +183,10 @@ export class MeteorRenderer {
   get_light_sources(time = 0, sphere_angle = 0) {
     const isNight = (
       sphere_angle <= (Math.PI / 2 - 1.1) ||
-      sphere_angle >= (3 * Math.PI / 2 - 1.3)
+      sphere_angle >= (3 * Math.PI / 2 - 1.3) || 
+      this.force_on
     );
-  
+
     if (!isNight) {
       return []; 
     }

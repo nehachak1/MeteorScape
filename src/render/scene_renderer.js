@@ -88,7 +88,7 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
      * Call the render passes in this function
      * @param {*} scene_state the description of the scene, time, dynamically modified parameters, etc.
      */
-    render(scene_state) {
+    render(scene_state, force_on = false) {
         
         const scene = scene_state.scene;
         const frame = scene_state.frame;
@@ -102,7 +102,7 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
         const angle = sphere?.rotation_angle ?? 0;
         const isNight = (angle <= (Math.PI / 2 - 1.1)) || (angle >= (3 * Math.PI / 2 - 1.3));
 
-        const meteor_lights = isNight && scene.meteor_renderer?.get_light_sources?.(time) || [];
+        const meteor_lights = (isNight || force_on) && scene.meteor_renderer?.get_light_sources?.(time) || [];
 
         // Limit number of dynamic lights (optional but recommended)
         const MAX_DYNAMIC_LIGHTS = 4;

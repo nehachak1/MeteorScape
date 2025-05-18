@@ -5,7 +5,7 @@ import { terrain_build_mesh } from "../scene_resources/terrain_generation.js"
 import { noise_functions } from "../render/shader_renderers/noise_sr.js"
 import { Scene } from "./scene.js"
 import { vec3 } from "../../lib/gl-matrix_3.3.0/esm/index.js"
-import { create_button, create_slider, create_hotkey_action } from "../cg_libraries/cg_web.js"
+import { create_button, create_slider, create_hotkey_action} from "../cg_libraries/cg_web.js"
 import { ResourceManager } from "../scene_resources/resource_manager.js"
 import { ProceduralTextureGenerator } from "../render/procedural_texture_generator.js"
 import { MeteorRenderer } from '../render/shader_renderers/meteor_sr.js';
@@ -55,7 +55,9 @@ export class DemoScene extends Scene {
     this.resource_manager.add_procedural_mesh("mesh_terrain", terrain_mesh);
     this.resource_manager.add_procedural_mesh("mesh_sphere_env_map", cg_mesh_make_uv_sphere(16));
 
-    this.meteor_renderer = new MeteorRenderer(this.resource_manager.regl, this.resource_manager);
+    this.meteor_renderer = new MeteorRenderer(this.resource_manager.regl, this.resource_manager,
+      this.ui_params.meteor_mode
+    );
 
     // Add some meshes to the static objects list (no trees placed now)
     const env_sphere = {
@@ -135,10 +137,47 @@ export class DemoScene extends Scene {
         this.meteor_renderer.should_render = false;
       }
     }
-};
-    
-    
-  }
+  };
+}
+
+  initFogButton() {
+  const button = create_button("Fog: OFF", () => {
+    this.ui_params.fog_enabled = !this.ui_params.fog_enabled;
+    button.querySelector("button").textContent = this.ui_params.fog_enabled ? "Fog: ON" : "Fog: OFF";
+    console.log("Fog:", this.ui_params.fog_enabled ? "ON" : "OFF");
+  });
+  button.id = "fog-toggle-button";
+}
+
+initMeteorToggleButton() {
+  this.meteor_toggle_button = create_button("Meteors: AUTO (night only)", () => {
+    // Cycle through the modes
+    if (this.ui_params.meteor_mode === "default") {
+      this.ui_params.meteor_mode = "on";
+    } else if (this.ui_params.meteor_mode === "on") {
+      this.ui_params.meteor_mode = "off";
+    } else {
+      this.ui_params.meteor_mode = "default";
+    }
+
+    if (this.meteor_renderer) {
+      this.meteor_renderer.force_on = this.ui_params.meteor_mode === "on";
+    }
+
+    // Update the button label
+    const mode = this.ui_params.meteor_mode;
+    let label = "";
+    if (mode === "default") label = "Meteors: AUTO (night only)";
+    else if (mode === "on") label = "Meteors: FORCED ON";
+    else label = "Meteors: OFF";
+
+    this.meteor_toggle_button.querySelector("button").textContent = label;
+    console.log("Meteors:", label);
+  });
+
+  this.meteor_toggle_button.id = "meteor-toggle-button";
+}
+
 
   /**
    * Initialize custom scene-specific UI parameters to allow interactive control of selected scene elements.
@@ -152,38 +191,20 @@ export class DemoScene extends Scene {
     // Set preset view
     create_hotkey_action("Preset view", "1", () => {
       this.camera.set_preset_view({
-        distance_factor : 0.8,
-        angle_z : 2.440681469282041,
-        angle_y : -0.29240122440170113,
-        look_at : [0, 0, 0]
-      })
+        distance_factor: 1.1,
+        angle_z: 3.10,
+        angle_y: 0.36,
+        look_at: [0, 0, 0]
+      });
     });
 
     // Meteor spawn scale (1.0 is default, 0 = none, >1 = more)
     create_slider("Meteor Density", [0, 300], (i) => {
       this.ui_params.meteor_spawn_scale = i;
     });
-
-    // Toggle buttons
-    create_button("Toggle Meteors", () => {
-      const mode = this.ui_params.meteor_mode;
     
-      if (mode === "default") {
-        this.ui_params.meteor_mode = "on";
-        console.log("Meteors: FORCED ON");
-      } else if (mode === "on") {
-        this.ui_params.meteor_mode = "off";
-        console.log("Meteors: OFF");
-      } else {
-        this.ui_params.meteor_mode = "default";
-        console.log("Meteors: AUTO (night only)");
-      }
-    });
-    
-    create_button("Toggle Fog", () => {
-      this.ui_params.fog_enabled = !this.ui_params.fog_enabled;
-      console.log("Fog:", this.ui_params.fog_enabled ? "ON" : "OFF");
-    });
+    this.initFogButton();
+    this.initMeteorToggleButton();
   }
 
   /**
