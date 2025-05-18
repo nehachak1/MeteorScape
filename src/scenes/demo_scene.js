@@ -38,8 +38,13 @@ export class DemoScene extends Scene {
 
     // Add lights
     this.lights.push({
-      position : [-150, -150, 100],   // High and far from one side
-      color: [0.4, 0.4, 0.4]      
+      position : [-150, -150, 100],  
+      color: [0.2, 0.2, 0.2]     
+    });
+
+    this.lights.push({
+      position : [150, 150, 100],  
+      color: [0.5, 0.5, 0.5]     
     });
 
     // Add a procedurally generated mesh

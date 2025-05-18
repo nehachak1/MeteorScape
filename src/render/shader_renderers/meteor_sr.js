@@ -194,8 +194,8 @@ export class MeteorRenderer {
     return this.meteors.map((m, idx) => {
       const flicker = 0.8 + 0.2 * Math.sin(time * 10 + idx); 
       const life_ratio = 1.0 - (m.age / m.lifetime);
-      const base_intensity = 0.002;
-  
+      const base_intensity = 0.;
+      
       return {
         position: [m.pos[0], m.pos[1], m.pos[2]],
         color: [1.0, 0.6, 0.3],

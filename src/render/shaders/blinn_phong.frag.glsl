@@ -16,6 +16,8 @@ uniform float material_shininess;
 uniform vec3 light_color;
 uniform vec3 light_position;
 uniform float ambient_factor;
+uniform float light_intensity;
+
 
 vec3 computeLighting(vec3 material_color, vec3 frag_pos, vec3 normal) {
     float material_ambient = 0.6;
@@ -33,7 +35,7 @@ vec3 computeLighting(vec3 material_color, vec3 frag_pos, vec3 normal) {
     // float attenuation = 1.0 / pow(light_distance, 0.25);
     float attenuation = 1.0 / (1.0 + 0.5 * light_distance + 0.3 * light_distance * light_distance);
 
-    vec3 lighting = attenuation * light_color * material_color *(diffuse + specular);
+    vec3 lighting = attenuation * light_color * material_color * (diffuse + specular) * light_intensity;
 
     return ambient + lighting;
 }

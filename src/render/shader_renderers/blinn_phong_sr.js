@@ -74,7 +74,8 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
                     fog_color: fog_color,
                     fog_near: fog_near,
                     fog_far: fog_far,
-                    isNight:isNight
+                    isNight:isNight,
+                    light_intensity: light.intensity ?? 1.0
                 });
 
             }
@@ -132,7 +133,8 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
             fog_color: regl.prop('fog_color'),
             fog_near: regl.prop('fog_near'),
             fog_far: regl.prop('fog_far'),
-            isNight: regl.prop('isNight')
+            isNight: regl.prop('isNight'),
+            light_intensity: regl.prop('light_intensity'),
         };
     }
 }

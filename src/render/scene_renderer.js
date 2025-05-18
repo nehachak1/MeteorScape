@@ -110,6 +110,7 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
 
         // Inject meteors as lights
         scene.lights = [...original_lights, ...limited_meteor_lights];
+        //scene.lights = limited_meteor_lights;
 
             /*---------------------------------------------------------------
                 0. Camera Setup

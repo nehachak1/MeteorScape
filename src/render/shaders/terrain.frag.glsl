@@ -101,5 +101,7 @@ void main()
     vec3 ambient = ambient_factor * material_color * material_ambient;
 
     vec3 color = (ambient + (light_color * (diffuse + specular)));
+
+    color = color / (color + vec3(1.8));
     gl_FragColor = vec4(color, 1.0); 
 }
