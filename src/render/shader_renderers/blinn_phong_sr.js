@@ -28,7 +28,9 @@ export class BlinnPhongShaderRenderer extends ShaderRenderer {
         const scene = scene_state.scene;
         const inputs = [];
         let ambient_factor = scene.ambient_factor;
-        let fog_color= [0.4, 0.4, 0.4]; 
+        let fog_color = scene_state.ui_params.fog_enabled
+        ? [0.4 * scene_state.ui_params.fog_intensity, 0.4 * scene_state.ui_params.fog_intensity, 0.4 * scene_state.ui_params.fog_intensity]
+        : [0.0, 0.0, 0.0];
         let fog_near=50.0;
         let fog_far= 90.0;
         // For every light in the scene we render the blinn-phong contributions

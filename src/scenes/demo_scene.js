@@ -41,14 +41,6 @@ export class DemoScene extends Scene {
       position : [-150, -150, 100],   // High and far from one side
       color: [0.4, 0.4, 0.4]      
     });
-    // this.lights.push({
-    //   position : [150, 150, 100],     // Opposite direction for fill light
-    //   color: [0.4, 0.4, 0.4]       // Neutral light for balance
-    // });
-    // this.lights.push({
-    //   position : [0, 0, 300],         // Overhead light to brighten center
-    //   color: [0.3, 0.3, 0.3]          // Dimmer top-down light
-    // });
 
     // Add a procedurally generated mesh
     const height_map = this.procedural_texture_generator.compute_texture(
@@ -126,20 +118,25 @@ export class DemoScene extends Scene {
     }
 
     this.actors["meteor_fx"] = {
-      evolve: (dt) => {
-        const sphere = this.actors["env_sphere"];
-        const angle = sphere.rotation_angle;
-    
-        const isNight = (angle <= (Math.PI / 2 - 1.1)) || (angle >= (3 * Math.PI / 2 - 1.3));
-    
-        if (isNight) {
-          this.meteor_renderer.update(dt);
-          this.meteor_renderer.should_render = true;
-        } else {
-          this.meteor_renderer.should_render = false;
-        }
+    evolve: (dt) => {
+      const sphere = this.actors["env_sphere"];
+      const angle = sphere.rotation_angle;
+      const isNight = (angle <= (Math.PI / 2 - 1.1)) || (angle >= (3 * Math.PI / 2 - 1.3));
+
+      const mode = this.ui_params.meteor_mode;
+
+      if (
+        (mode === "on") ||
+        (mode === "default" && isNight)
+      ) {
+        this.meteor_renderer.should_render = true;
+        this.meteor_renderer.update(dt, this.ui_params.meteor_spawn_scale);
+      } else {
+        this.meteor_renderer.should_render = false;
       }
-    };
+    }
+};
+    
     
   }
 
@@ -149,6 +146,8 @@ export class DemoScene extends Scene {
    */
   initialize_ui_params(){
     this.ui_params.light_height = [7, 6];
+    this.ui_params.meteor_mode = "default";
+    this.ui_params.meteor_spawn_scale = 50;
 
     // Set preset view
     create_hotkey_action("Preset view", "1", () => {
@@ -159,22 +158,32 @@ export class DemoScene extends Scene {
         look_at : [0, 0, 0]
       })
     });
-    
-    // Create a slider to change the height of each light
-    const n_steps_slider = 100;
-    const min_light_height_1 = 7;
-    const max_light_height_1 = 9;
-    create_slider("Height light 1 ", [0, n_steps_slider], (i) => {
-      this.ui_params.light_height[0] = min_light_height_1 + i * (max_light_height_1 - min_light_height_1) / n_steps_slider;
-    });
-    const min_light_height_2 = 6;
-    const max_light_height_2 = 8;
-    create_slider("Height light 2 ", [0, n_steps_slider], (i) => {
-      this.ui_params.light_height[1] = min_light_height_2 + i * (max_light_height_2 - min_light_height_2) / n_steps_slider;
+
+    // Meteor spawn scale (1.0 is default, 0 = none, >1 = more)
+    create_slider("Meteor Density", [0, 300], (i) => {
+      this.ui_params.meteor_spawn_scale = i;
     });
 
-    // Add button to generate random terrain
-    create_button("Random terrain", () => {this.random_terrain()});
+    // Toggle buttons
+    create_button("Toggle Meteors", () => {
+      const mode = this.ui_params.meteor_mode;
+    
+      if (mode === "default") {
+        this.ui_params.meteor_mode = "on";
+        console.log("Meteors: FORCED ON");
+      } else if (mode === "on") {
+        this.ui_params.meteor_mode = "off";
+        console.log("Meteors: OFF");
+      } else {
+        this.ui_params.meteor_mode = "default";
+        console.log("Meteors: AUTO (night only)");
+      }
+    });
+    
+    create_button("Toggle Fog", () => {
+      this.ui_params.fog_enabled = !this.ui_params.fog_enabled;
+      console.log("Fog:", this.ui_params.fog_enabled ? "ON" : "OFF");
+    });
   }
 
   /**

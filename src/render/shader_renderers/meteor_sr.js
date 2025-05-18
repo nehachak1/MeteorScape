@@ -17,6 +17,7 @@ export class MeteorRenderer {
     this.offsets = new Float32Array(this.vertexCount * 2);
     this.alphas = new Float32Array(this.vertexCount);
     this.velocities = new Float32Array(this.vertexCount * 3);
+    this.colors = new Float32Array(this.vertexCount * 3);
 
     // Indices for 2 triangles per quad
     this.elements = [];
@@ -30,7 +31,8 @@ export class MeteorRenderer {
       offset: regl.buffer(this.offsets),
       alpha: regl.buffer(this.alphas),
       elements: regl.elements(this.elements),
-      velocity: regl.buffer(this.velocities)
+      velocity: regl.buffer(this.velocities),
+      color: regl.buffer(this.colors)
     };
 
     this.draw = regl({
@@ -41,6 +43,7 @@ export class MeteorRenderer {
         a_offset: this.buffers.offset,
         a_alpha: this.buffers.alpha,
         a_velocity: this.buffers.velocity,
+        a_color: this.buffers.color
       },
       uniforms: {
         u_view_proj: regl.prop("view_proj"),
@@ -64,6 +67,11 @@ export class MeteorRenderer {
       130.0 + Math.random() * 20, // high Y spawn
       Math.random() * 100 - 50    // spawn anywhere on Z axis
     ];
+
+    const color = Math.random() < 0.5
+    ? [1.4, 0.6, 0.2]  // bright orange
+    : [0.1, 0.3, 1.8]; // blue
+
   
     // Fixed direction roughly diagonally across mountain:
     // X positive (right), Y down (-1), Z positive (forward)
@@ -77,15 +85,23 @@ export class MeteorRenderer {
   
     const lifetime = 3.0 + Math.random() * 2.0;
   
-    this.meteors.push({ pos, vel, lifetime, age: 0 });
+    this.meteors.push({ pos, vel, lifetime, age: 0, color});
   }  
   
   
 
-  update(dt) {
-    // Handle expired meteors and spawn bursts
-    this.meteors.forEach(m => {
+  update(dt, spawn_scale = 1.0) {
+    const targetMeteorCount = Math.max(0, Math.floor(spawn_scale));
+  
+    // === Always update and remove expired meteors ===
+    const updatedMeteors = [];
+  
+    // Process existing meteors
+    for (let m of this.meteors) {
+      m.age += dt;
+  
       if (m.age >= m.lifetime) {
+        // === Handle burst/explosion ===
         const burstCount = 8;
         for (let i = 0; i < burstCount; i++) {
           const dir = [
@@ -102,31 +118,16 @@ export class MeteorRenderer {
             life: 0.6
           });
         }
+        // Skip adding expired meteor to updated list
+        continue;
       }
-    });
-
-    // Remove expired meteors
-    this.meteors = this.meteors.filter(m => m.age < m.lifetime);
-
-    // Spawn new meteors with higher frequency & multiple at once
-    this.spawn_timer = (this.spawn_timer || 0) + dt;
-
-    if (this.spawn_timer > 0.03 && this.meteors.length < this.maxMeteors) {
-      const toSpawn = Math.min(3, this.maxMeteors - this.meteors.length);
-      for (let i = 0; i < toSpawn; i++) {
-        this.spawnMeteor();
-      }
-      this.spawn_timer = 0;
-    }
-
-    // Update active meteors
-    this.meteors.forEach(m => {
-      m.age += dt;
+  
       for (let i = 0; i < 3; i++) {
         m.pos[i] += m.vel[i] * dt * 3.0;
-        m.vel[2] += -2.0 * dt;
       }
-
+      m.vel[2] += -9.8 * dt;
+  
+      // Add trail particles for active meteors
       this.trailParticles.push({
         pos: [...m.pos],
         vel: [...m.vel],
@@ -134,9 +135,26 @@ export class MeteorRenderer {
         life: 0.6,
         age: 0
       });
-    });
+  
+      // Keep active meteor in the list
+      updatedMeteors.push(m);
+    }
+  
+    // Now update meteors to only keep the active ones (without expired)
+    // Apply updated meteors
+    this.meteors = updatedMeteors;
 
-    // Update trail particles
+    // Forcefully trim meteors if current count exceeds desired density
+    if (this.meteors.length > targetMeteorCount) {
+      this.meteors.length = targetMeteorCount;
+    }
+  
+    // === Spawn new meteors if needed ===
+    while (this.meteors.length < targetMeteorCount && this.meteors.length < this.maxMeteors) {
+      this.spawnMeteor(); // Spawn new meteors to maintain target count
+    }
+  
+    // === Trail particle updates ===
     this.trailParticles = this.trailParticles.filter(p => p.age < p.life);
     this.trailParticles.forEach(p => {
       p.age += dt;
@@ -145,8 +163,8 @@ export class MeteorRenderer {
         p.pos[i] += p.vel[i] * dt * 0.2;
       }
     });
-
-    // Update burst particles
+  
+    // === Burst particle updates ===
     this.burstParticles = this.burstParticles.filter(p => p.age < p.life);
     this.burstParticles.forEach(p => {
       p.age += dt;
@@ -156,6 +174,9 @@ export class MeteorRenderer {
       }
     });
   }
+  
+  
+  
 
   get_light_sources(time = 0, sphere_angle = 0) {
     const isNight = (
@@ -185,34 +206,45 @@ export class MeteorRenderer {
     const offsets = [
       [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]
     ];
-
+  
     const vCount = this.meteors.length;
+    this.colors = this.colors || new Float32Array(this.vertexCount * 3);
     for (let i = 0; i < vCount; i++) {
       const m = this.meteors[i];
       const alpha = 1 * (1.0 - m.age / m.lifetime);
       const base = i * 4;
-
+  
       for (let j = 0; j < 4; j++) {
         const vIdx = base + j;
         const offset = offsets[j];
-
-        // Position center
+  
         this.positions.set(m.pos, vIdx * 3);
-        // Quad offset
         this.offsets.set(offset, vIdx * 2);
-        // Opacity
         this.alphas[vIdx] = alpha;
         this.velocities.set(m.vel, vIdx * 3);
+        this.colors.set(m.color, vIdx * 3);
       }
     }
-
-    // Upload buffers
-    this.buffers.position.subdata(this.positions.subarray(0, vCount * 4 * 3));
-    this.buffers.offset.subdata(this.offsets.subarray(0, vCount * 4 * 2));
-    this.buffers.alpha.subdata(this.alphas.subarray(0, vCount * 4));
-    this.buffers.velocity.subdata(this.velocities.subarray(0, vCount * 4 * 3));
-
-    // Draw call
+  
+    // === 🔧 Clear rest of the buffer (avoids frozen leftover meteors) ===
+    const activeVerts = vCount * 4;
+    const totalVerts = this.maxMeteors * 4;
+  
+    for (let i = activeVerts; i < totalVerts; i++) {
+      this.positions.set([0, 0, 0], i * 3);
+      this.offsets.set([0, 0], i * 2);
+      this.alphas[i] = 0.0;
+      this.velocities.set([0, 0, 0], i * 3);
+      this.colors.set([0, 0, 0], i * 3);
+    }
+  
+    // Upload buffer data
+    this.buffers.position.subdata(this.positions);
+    this.buffers.offset.subdata(this.offsets);
+    this.buffers.alpha.subdata(this.alphas);
+    this.buffers.velocity.subdata(this.velocities);
+    this.buffers.color.subdata(this.colors);
+  
     this.draw({
       view_proj,
       cam_right,
@@ -221,4 +253,5 @@ export class MeteorRenderer {
       u_time: performance.now() / 1000
     });
   }
+  
 }
