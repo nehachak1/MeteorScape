@@ -193,12 +193,11 @@ initMeteorToggleButton() {
     this.ui_params.meteor_mode = "default";
     this.ui_params.meteor_spawn_scale = 50;
 
-    // Set preset view
     create_hotkey_action("Preset view", "1", () => {
       this.camera.set_preset_view({
-        distance_factor: 1.1,
-        angle_z: 3.10,
-        angle_y: 0.36,
+        distance_factor: 1.0,
+        angle_z: -0.1619,  
+        angle_y: 0.4208,
         look_at: [0, 0, 0]
       });
     });
