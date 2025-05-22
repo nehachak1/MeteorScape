@@ -191,6 +191,8 @@ export class FinalScene extends Scene {
     this.ui_params.light_height = [7, 6];
     this.ui_params.meteor_mode = "default";
     this.ui_params.meteor_spawn_scale = 50;
+    this.ui_params.bloom_enabled = true;
+
 
     // Set preset view
     create_hotkey_action("Preset view", "1", () => {
@@ -209,6 +211,14 @@ export class FinalScene extends Scene {
     
     this.initFogButton();
     this.initMeteorToggleButton();
+
+    const bloom_button = create_button("Bloom: ON", () => {
+      this.ui_params.bloom_enabled = !this.ui_params.bloom_enabled;
+      bloom_button.querySelector("button").textContent = this.ui_params.bloom_enabled ? "Bloom: ON" : "Bloom: OFF";
+      console.log("Bloom:", this.ui_params.bloom_enabled ? "ON" : "OFF");
+    });
+
+    bloom_button.id = "bloom-toggle-button";
   }
 
   /**

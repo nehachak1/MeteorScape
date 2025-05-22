@@ -180,29 +180,34 @@
             })
 
             // === 2.5 Bloom Post-Processing ===
-            this.render_in_texture("bloom_extract", () => {
-                this.bloom_extract.render();
-            });
+            if (scene_state.scene.ui_params.bloom_enabled) {
+                this.render_in_texture("bloom_extract", () => {
+                    this.bloom_extract.render();
+                });
 
-            this.render_in_texture("blur_h", () => {
-                this.blur_h.render();
-            });
+                this.render_in_texture("blur_h", () => {
+                    this.blur_h.render();
+                });
 
-            this.render_in_texture("blur_v", () => {
-                this.blur_v.render();
-            });
+                this.render_in_texture("blur_v", () => {
+                    this.blur_v.render();
+                });
 
-            /*---------------------------------------------------------------
-                3. Compositing
-            ---------------------------------------------------------------*/
+                this.map_mixer.render(
+                    scene_state,
+                    this.texture("shadows"),
+                    this.texture("base"),
+                    this.texture("blur_v")
+                );
+                } else {
+                this.map_mixer.render(
+                    scene_state,
+                    this.texture("shadows"),
+                    this.texture("base"),
+                    this.resource_manager.get_texture("tex_black")
+                );
+                }
 
-            // LINE 4 BLOOM DEBUG
-            this.map_mixer.render(
-            scene_state,
-            this.texture("shadows"),
-            this.texture("base"),
-            this.texture("blur_v")
-            );
 
             // Mix the base color of the scene with the shadows information to create the final result
             //this.map_mixer.render(scene_state, this.texture("shadows"), this.texture("base"));

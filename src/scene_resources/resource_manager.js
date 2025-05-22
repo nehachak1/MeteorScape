@@ -202,6 +202,14 @@ function generate_textures(regl, resources) {
     resources['tex_water_identifier'] = make_texture_from_color([0.0, 0.0, 1.0])
     resources['tex_water_wall_identifier'] = make_texture_from_color([0.0, 1.0, 1.0])
     resources['tex_terrain'] = make_texture_from_color([1.0, 0.0, 0.0])
+    resources['tex_black'] = regl.texture({
+      data: [[[0, 0, 0, 255]]], // 1x1 black pixel
+      width: 1,
+      height: 1,
+      format: 'rgba',
+      type: 'uint8'
+    });
+
   
   }
   
