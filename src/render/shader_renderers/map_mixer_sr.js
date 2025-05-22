@@ -26,7 +26,7 @@ export class MapMixerShaderRenderer extends ShaderRenderer {
      * @param {*} rendered_shadows a texture containing the shadows information
      * @param {*} rendered_blinn_phong a texture with the objects colors & shading 
      */
-    render(scene_state, rendered_shadows, rendered_blinn_phong){
+    render(scene_state, rendered_shadows, rendered_blinn_phong, rendered_bloom){
 
         const scene = scene_state.scene;
         const inputs = [];
@@ -54,6 +54,7 @@ export class MapMixerShaderRenderer extends ShaderRenderer {
                 shadows: rendered_shadows,
 
                 blinn_phong: rendered_blinn_phong,
+                bloom: rendered_bloom,
             });
         }
 
@@ -71,6 +72,7 @@ export class MapMixerShaderRenderer extends ShaderRenderer {
 
             shadows: regl.prop("shadows"),
             blinn_phong: regl.prop("blinn_phong"),
+            bloom: regl.prop("bloom"),
         };
     }
 }

@@ -157,6 +157,9 @@ export class ResourceManager{
             'terrain.vert.glsl', 'terrain.frag.glsl',
             'meteor.vert.glsl', 'meteor.frag.glsl',
             'meteor_quad.vert.glsl', 'meteor_quad.frag.glsl',
+            'bloom_extract.frag.glsl',
+            'gaussian_blur_h.frag.glsl',
+            'gaussian_blur_v.frag.glsl',
           ];
     }
 

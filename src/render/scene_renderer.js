@@ -7,7 +7,11 @@
     import { TerrainShaderRenderer } from "./shader_renderers/terrain_sr.js"
     import { PreprocessingShaderRenderer } from "./shader_renderers/pre_processing_sr.js"
     import { ResourceManager } from "../scene_resources/resource_manager.js"
-import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
+    import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
+    import {BloomExtractSR} from "./shader_renderers/bloom_extract_sr.js";
+    import {GaussianBlurHSR} from "./shader_renderers/gaussian_blur_h_sr.js";
+    import {GaussianBlurVSR }from "./shader_renderers/gaussian_blur_v_sr.js";
+
 
 
     export class SceneRenderer {
@@ -34,10 +38,18 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
             this.shadows = new ShadowsShaderRenderer(regl, resource_manager);
             this.map_mixer = new MapMixerShaderRenderer(regl, resource_manager);
             // this.terrain_blender = new TerrainBlenderRender(regl, resource_manager);
-
-            // Create textures & buffer to save some intermediate renders into a texture
+            
+            // Create textures & buffers FIRST
+            this.create_texture_and_buffer("base", {});
+            this.create_texture_and_buffer("bloom_extract", {});
+            this.create_texture_and_buffer("blur_h", {});
+            this.create_texture_and_buffer("blur_v", {});
             this.create_texture_and_buffer("shadows", {}); 
-            this.create_texture_and_buffer("base", {}); 
+
+            // THEN instantiate bloom pipeline using valid FBOs
+            this.bloom_extract = new BloomExtractSR(regl, resource_manager , this.textures_and_buffers["base"][1]);
+            this.blur_h = new GaussianBlurHSR(regl, resource_manager, this.textures_and_buffers["bloom_extract"][1]);
+            this.blur_v = new GaussianBlurVSR(regl, resource_manager, this.textures_and_buffers["blur_h"][1]);
         }
 
         /**
@@ -167,12 +179,33 @@ import { mat4 } from "../../lib/gl-matrix_3.3.0/esm/index.js";
 
             })
 
+            // === 2.5 Bloom Post-Processing ===
+            this.render_in_texture("bloom_extract", () => {
+                this.bloom_extract.render();
+            });
+
+            this.render_in_texture("blur_h", () => {
+                this.blur_h.render();
+            });
+
+            this.render_in_texture("blur_v", () => {
+                this.blur_v.render();
+            });
+
             /*---------------------------------------------------------------
                 3. Compositing
             ---------------------------------------------------------------*/
 
+            // LINE 4 BLOOM DEBUG
+            this.map_mixer.render(
+            scene_state,
+            this.texture("shadows"),
+            this.texture("base"),
+            this.texture("blur_v")
+            );
+
             // Mix the base color of the scene with the shadows information to create the final result
-            this.map_mixer.render(scene_state, this.texture("shadows"), this.texture("base"));
+            //this.map_mixer.render(scene_state, this.texture("shadows"), this.texture("base"));
 
         // Visualize cubemap
         // this.mirror.env_capture.visualize();
