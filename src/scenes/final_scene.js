@@ -11,7 +11,7 @@ import { ProceduralTextureGenerator } from "../render/procedural_texture_generat
 import { MeteorRenderer } from '../render/shader_renderers/meteor_sr.js';
 import { quat } from "../../lib/gl-matrix_3.3.0/esm/index.js"
 
-export class DemoScene extends Scene {
+export class FinalScene extends Scene {
 
   /**
    * A scene featuring a procedurally generated terrain with dynamic objects
@@ -113,7 +113,6 @@ export class DemoScene extends Scene {
         sphere.evolve = (dt) => {
           const rotation_speed = 0.2;
           sphere.rotation_angle += dt * rotation_speed;
-          //console.log(sphere.rotation_angle);
         
           if (sphere.rotation_angle >= 2 * Math.PI) {
             sphere.rotation_angle -= 2 * Math.PI;
@@ -154,7 +153,7 @@ export class DemoScene extends Scene {
   button.id = "fog-toggle-button";
 }
 
-initMeteorToggleButton() {
+  initMeteorToggleButton() {
   this.meteor_toggle_button = create_button("Meteors: AUTO (night only)", () => {
     // Cycle through the modes
     if (this.ui_params.meteor_mode === "default") {
@@ -215,18 +214,18 @@ initMeteorToggleButton() {
   /**
    * Generate a random terrain
    */
-  random_terrain(){
+  /*random_terrain(){
     const x = Math.round((Math.random()-0.5)*1000);
     const y = Math.round((Math.random()-0.5)*1000);
     console.log(`seed: [${x}, ${y}]`)
     this.recompute_terrain([x, y]);
-  }
+  }*/
 
   /**
    * Allow the generate a new terrain without recreating the whole scene
    * @param {*} offset the new offset to compute the noise for the heightmap
    */
-  recompute_terrain(offset){
+  /*recompute_terrain(offset){
     // Clear the list of dynamic objects
     this.dynamic_objects = [];
 
@@ -249,6 +248,6 @@ initMeteorToggleButton() {
 
     // Update the scene objects
     this.objects = this.static_objects.concat(this.dynamic_objects);
-  }
+  }*/
 
 }
