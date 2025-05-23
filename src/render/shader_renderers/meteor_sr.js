@@ -52,7 +52,8 @@ export class MeteorRenderer {
         u_cam_right: regl.prop("cam_right"),
         u_cam_up: regl.prop("cam_up"),
         u_stretch_scale: regl.prop("stretch_scale"),
-        u_time: regl.prop('u_time')
+        u_time: regl.prop('u_time'),
+        u_bloomEnabled: regl.prop("u_bloomEnabled")
       },
       elements: this.buffers.elements,
       blend: {
@@ -205,7 +206,7 @@ export class MeteorRenderer {
     });
   }
 
-  render({ view_proj, cam_right, cam_up, stretch_scale }) {
+  render({ view_proj, cam_right, cam_up, stretch_scale, bloom_enabled = false }) {
     const offsets = [
       [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]
     ];
@@ -253,7 +254,8 @@ export class MeteorRenderer {
       cam_right,
       cam_up,
       stretch_scale,
-      u_time: performance.now() / 1000
+      u_time: performance.now() / 1000,
+      u_bloomEnabled: bloom_enabled ? 1.0 : 0.0
     });
   }
   

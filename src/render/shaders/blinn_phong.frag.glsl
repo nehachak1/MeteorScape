@@ -1,4 +1,4 @@
-precision mediump float;
+precision highp float;
 
 uniform vec3 fog_color;
 uniform float fog_near;
