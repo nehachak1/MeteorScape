@@ -204,6 +204,15 @@ export class FinalScene extends Scene {
       });
     });
 
+    create_hotkey_action("Preset view", "2", () => {
+      this.camera.set_preset_view({
+        distance_factor: 1.1,
+        angle_z: 1.673,    
+        angle_y: -0.288,  
+        look_at: [0, 0, 0]
+      });
+    });    
+
     // Meteor spawn scale (1.0 is default, 0 = none, >1 = more)
     create_slider("Meteor Density", [0, 300], (i) => {
       this.ui_params.meteor_spawn_scale = i;
