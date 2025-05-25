@@ -61,6 +61,8 @@ export class TerrainShaderRenderer extends ShaderRenderer {
 
                     normal_map: this.resource_manager.get_texture('terrain_normal.jpg'),
                     normal_map_strength: obj.material.normal_map_strength ?? 1.0,
+                    use_normal_map: scene_state.ui_params.use_normal_map ?? true,
+
 
                     material_texture: texture,
                     is_textured: is_textured,
@@ -129,6 +131,7 @@ export class TerrainShaderRenderer extends ShaderRenderer {
             peak_shininess: regl.prop('material_peak_shininess'),
             rock_color: regl.prop('material_rock_color'),
             rock_shininess: regl.prop('material_rock_shininess'),
+            u_use_normal_map: regl.prop('use_normal_map'),
         };
     }
 }

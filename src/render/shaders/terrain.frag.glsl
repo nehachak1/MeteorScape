@@ -23,6 +23,8 @@ uniform float peak_shininess;
 uniform float rock_shininess;
 uniform sampler2D normal_map;
 uniform float ambient_factor;
+uniform bool u_use_normal_map;
+
 const float terrain_water_level = -0.03125 + 1e-6;
 
 vec3 terrain_color_from_height(float h) {
@@ -75,18 +77,25 @@ void main()
     vec3 v = normalize(-v2f_frag_pos);
     vec3 l = normalize(light_position - v2f_frag_pos); 
 
-    vec3 normal_map_value = normalize(texture2D(normal_map, v2f_tex_coords).xyz * 2.0 - 1.0);
-    normal_map_value = normalize(normal_map_value * 2.0 - 1.0);
+    vec3 n = normalize(v2f_normal);  // default normal
 
-    mat3 TBN = mat3(normalize(v2f_tangent), normalize(v2f_bitangent), normalize(v2f_normal));
-    vec3 perturbed_normal = normalize(TBN * normal_map_value);
+    if (u_use_normal_map) {
+        vec3 normal_map_value = normalize(texture2D(normal_map, v2f_tex_coords).xyz * 2.0 - 1.0);
+        normal_map_value = normalize(normal_map_value * 2.0 - 1.0);
 
-    vec3 n = normalize(v2f_normal + normal_map_strength * normal_map_value);
-    float a = (height - terrain_water_level) * 2.0;
-    bool is_mountain = a > 0.5;
-    if (is_mountain) {
-        n = normalize(mix(n, perturbed_normal, normal_map_strength));
+        mat3 TBN = mat3(normalize(v2f_tangent), normalize(v2f_bitangent), normalize(v2f_normal));
+        vec3 perturbed_normal = normalize(TBN * normal_map_value);
+
+        float a = (height - terrain_water_level) * 2.0;
+        bool is_mountain = a > 0.5;
+
+        if (is_mountain) {
+            n = normalize(mix(n, perturbed_normal, normal_map_strength));
+        } else {
+            n = normalize(v2f_normal + normal_map_strength * normal_map_value);
+        }
     }
+
 
     vec3 h = normalize(l + v);
 

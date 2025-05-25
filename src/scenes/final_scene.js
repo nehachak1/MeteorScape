@@ -111,6 +111,8 @@ export class FinalScene extends Scene {
         sphere.rotation_angle = 0;
 
         sphere.evolve = (dt) => {
+          if (!this.ui_params.rotate_env_sphere) return;
+
           const rotation_speed = 0.2;
           sphere.rotation_angle += dt * rotation_speed;
         
@@ -192,6 +194,9 @@ export class FinalScene extends Scene {
     this.ui_params.meteor_mode = "default";
     this.ui_params.meteor_spawn_scale = 50;
     this.ui_params.bloom_enabled = true;
+    this.ui_params.use_normal_map = true;
+    this.ui_params.rotate_env_sphere = true;
+
 
 
     create_hotkey_action("Preset view", "1", () => {
@@ -227,6 +232,20 @@ export class FinalScene extends Scene {
     });
 
     bloom_button.id = "bloom-toggle-button";
+
+    const normal_map_button = create_button("Normal Map: ON", () => {
+      this.ui_params.use_normal_map = !this.ui_params.use_normal_map;
+      normal_map_button.querySelector("button").textContent = this.ui_params.use_normal_map ? "Normal Map: ON" : "Normal Map: OFF";
+      console.log("Normal Mapping:", this.ui_params.use_normal_map ? "ENABLED" : "DISABLED");
+    });
+    normal_map_button.id = "normal-map-toggle-button";
+
+    const rotate_sphere_button = create_button("Rotate Sphere: ON", () => {
+      this.ui_params.rotate_env_sphere = !this.ui_params.rotate_env_sphere;
+      rotate_sphere_button.querySelector("button").textContent = this.ui_params.rotate_env_sphere ? "Rotate Sphere: ON" : "Rotate Sphere: OFF";
+      console.log("Sphere Rotation:", this.ui_params.rotate_env_sphere ? "ENABLED" : "DISABLED");
+    });
+    rotate_sphere_button.id = "rotate-sphere-toggle-button";
   }
 
   /**
