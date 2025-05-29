@@ -26,7 +26,6 @@ export class FinalScene extends Scene {
     this.procedural_texture_generator = procedural_texture_generator;
     this.meteor_renderer = null;
 
-    // Additional helper lists to better organize dynamic object generation
     this.static_objects = [];
     this.dynamic_objects = [];
 
@@ -64,7 +63,6 @@ export class FinalScene extends Scene {
       this.ui_params.meteor_mode
     );
 
-    // Add some meshes to the static objects list (no trees placed now)
     const env_sphere = {
       translation: [0, 0, 0],
       scale: [80., 80., 80.],
@@ -83,10 +81,8 @@ export class FinalScene extends Scene {
       material: MATERIALS.terrain
     });
 
-    // Combine the dynamic & static objects into one array
     this.objects = this.static_objects.concat(this.dynamic_objects);
 
-    // We add the (static) lights to the actor list to allow them to be modified from the UI
     this.lights.forEach((light, i) => {
       this.actors[`light_${i}`] = light
     });
@@ -217,7 +213,6 @@ export class FinalScene extends Scene {
       });
     });    
 
-    // Meteor spawn scale (1.0 is default, 0 = none, >1 = more)
     create_slider("Meteor Density", [0, 300], (i) => {
       this.ui_params.meteor_spawn_scale = i;
     });
@@ -247,44 +242,5 @@ export class FinalScene extends Scene {
     });
     rotate_sphere_button.id = "rotate-sphere-toggle-button";
   }
-
-  /**
-   * Generate a random terrain
-   */
-  /*random_terrain(){
-    const x = Math.round((Math.random()-0.5)*1000);
-    const y = Math.round((Math.random()-0.5)*1000);
-    console.log(`seed: [${x}, ${y}]`)
-    this.recompute_terrain([x, y]);
-  }*/
-
-  /**
-   * Allow the generate a new terrain without recreating the whole scene
-   * @param {*} offset the new offset to compute the noise for the heightmap
-   */
-  /*recompute_terrain(offset){
-    // Clear the list of dynamic objects
-    this.dynamic_objects = [];
-
-    // Compute a new height map
-    const height_map = this.procedural_texture_generator.compute_texture(
-      "perlin_heightmap", 
-      noise_functions.mountain_peak, 
-      {width: 96, height: 96, mouse_offset: offset}
-    );
-
-    // Recompute the terrain mesh with the new heigthmap and replace
-    // the old one in the resources manager
-    const terrain_mesh = terrain_build_mesh(height_map, this.WATER_LEVEL);
-    this.resource_manager.add_procedural_mesh("mesh_terrain", terrain_mesh);
-    
-    // **Removed tree placement here**: No trees are placed on this new terrain
-
-    // Reinitialize the actors actions
-    this.initialize_actor_actions();
-
-    // Update the scene objects
-    this.objects = this.static_objects.concat(this.dynamic_objects);
-  }*/
 
 }

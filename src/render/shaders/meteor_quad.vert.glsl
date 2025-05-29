@@ -14,21 +14,18 @@ varying float v_alpha;
 varying vec3 v_color;
 
 void main() {
-    // Normalize velocity → defines motion direction
     vec3 motion_dir = normalize(a_velocity);
 
-    // Stable perpendicular vector to motion
     vec3 up_reference = vec3(0.0, 1.0, 0.0);
     if (abs(dot(motion_dir, up_reference)) > 0.99) {
         up_reference = vec3(1.0, 0.0, 0.0);
     }
 
-    // Side and vertical quad directions
-    vec3 tangent = normalize(cross(up_reference, motion_dir)); // horizontal side
-    vec3 stretch_axis = motion_dir; // align quad vertically along velocity
+    vec3 tangent = normalize(cross(up_reference, motion_dir)); 
+    vec3 stretch_axis = motion_dir;
 
     float speed = length(a_velocity);
-    float dynamic_stretch = clamp(speed * 0.03, 1.0, 4.0); // scale quad by speed
+    float dynamic_stretch = clamp(speed * 0.03, 1.0, 4.0); 
     vec3 offset = a_offset.x * tangent + a_offset.y * stretch_axis * u_stretch_scale * dynamic_stretch;
 
     vec3 world_pos = a_position + offset;

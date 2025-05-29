@@ -32,7 +32,6 @@ vec3 computeLighting(vec3 material_color, vec3 frag_pos, vec3 normal) {
     vec3 ambient = ambient_factor * material_color * material_ambient;
 
     float light_distance = length(light_position - frag_pos);
-    // float attenuation = 1.0 / pow(light_distance, 0.25);
     float attenuation = 1.0 / (1.0 + 0.5 * light_distance + 0.3 * light_distance * light_distance);
 
     vec3 lighting = attenuation * light_color * material_color * (diffuse + specular) * light_intensity;

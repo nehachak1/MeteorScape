@@ -67,17 +67,13 @@ void main()
     vec3 material_color;
     float shininess;
 
-    float blend1 = terrain_water_level + 0.05;
-    float blend2 = terrain_water_level + 0.15;
-    float blend3 = terrain_water_level + 0.35;
-
     material_color = terrain_color_from_height(height);
     shininess = terrain_shininess_from_height(height);
 
     vec3 v = normalize(-v2f_frag_pos);
     vec3 l = normalize(light_position - v2f_frag_pos); 
 
-    vec3 n = normalize(v2f_normal);  // default normal
+    vec3 n = normalize(v2f_normal);  
 
     if (u_use_normal_map) {
         vec3 normal_map_value = normalize(texture2D(normal_map, v2f_tex_coords).xyz * 2.0 - 1.0);
