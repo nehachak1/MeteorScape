@@ -1,4 +1,4 @@
-# MeteorScape
+# Matterhorn Meteor Shower
 
 A real-time interactive 3D graphics project built with WebGL and REGL. The project demonstrates scene rendering, procedural texture generation, camera interaction, and custom rendering techniques within a browser-based environment.
 
